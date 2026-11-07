@@ -101,7 +101,8 @@
       // A k. csúcsra a wallByEdge[k-1] fal JOBB OLDALA (él 1) ÉS a wallByEdge[k]
       // fal BAL OLDALA (él 3) találkozik. Ha bármelyik élvédős, élvédő-profil
       // takar; egyébként szilikon.
-      const hMm = floor.wallHeightMm || 0;
+      // a sarok magassága a két találkozó fal közül az alacsonyabbiké (a falak egyenként is állíthatók)
+      const wallH = (w) => w.points.reduce((m, q) => Math.max(m, q.y), 0);
       for (let k = 0; k < n; k++) {
         const prevEdge = (k + n - 1) % n;
         const wallPrev = wallByEdge.get(prevEdge);
@@ -110,6 +111,7 @@
         const ep = wallEdgings(wallPrev);
         const ec = wallEdgings(wallCurr);
         const cornerEdging = !!ep[1] || !!ec[3];
+        const hMm = Math.min(wallH(wallPrev), wallH(wallCurr));
         if (cornerEdging) {
           edgingMm += hMm; edgingN++;
         } else {

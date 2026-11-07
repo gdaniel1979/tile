@@ -71,7 +71,7 @@
         return;
       }
       // Réteg-kapcsolt áthelyezés: csak az AKTÍV kivágás-réteg mozgatható a
-      // vásznon (a réteg-választás a jobb oldali Rétegek panelból megy) —
+      // vásznon (a réteg-választás a Projektek és rétegek panelből megy) —
       // amíg egy kivágás aktív, a felület éle/címke nem reagál.
       if (selectedCutout >= 0) {
         const ci = activeCutoutAt(m.x, m.y);

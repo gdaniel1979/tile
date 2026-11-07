@@ -23,12 +23,13 @@
   let fileMeta = {};    // projekt-id -> { name: fájlnév | null, sig: a legutóbb mentett állapot ujjlenyomata }
 
   // Ujjlenyomat a „változott-e mentés óta” kérdéshez. A képek (data URL) helyett csak
-  // a hosszuk és a végük számít; az aktív felület (activeIndex) csak nézet, nem változás.
+  // a hosszuk és a végük számít; az aktív felület (activeIndex) csak nézet, a „last…”
+  // mezők (számolt anyag-cache, pl. lastAreaMm2) pedig származtatott adat — nem változás.
   // A kulcsokat rendezzük, mert a visszavonás (normalizálás) más sorrendben rakja össze őket.
   function projectSig(p) {
     if (p === project) saveActiveSurface();
     const s = JSON.stringify(p, (k, v) => {
-      if (k === "activeIndex") return undefined;
+      if (k === "activeIndex" || k.startsWith("last")) return undefined;
       if (typeof v === "string" && v.length > 1024 && v.startsWith("data:")) return "img:" + v.length + ":" + v.slice(-48);
       if (v && typeof v === "object" && !Array.isArray(v)) {
         const o = {};
@@ -59,8 +60,9 @@
     idbSet(HANDLES_KEY, fileHandles).catch(() => {});
   }
   // savedAt: a fájl utolsó mentésének ideje (megnyitáskor a fájl módosítási ideje)
-  function markSaved(p, name, savedAt) {
-    fileMeta[p.id] = { name: name || fileNameOf(p), sig: projectSig(p), savedAt: savedAt || Date.now() };
+  // sig: a fájlba írt állapot ujjlenyomata (ha a mentés-ablak alatt szerkesztettek, nem a mostani)
+  function markSaved(p, name, savedAt, sig) {
+    fileMeta[p.id] = { name: name || fileNameOf(p), sig: sig || projectSig(p), savedAt: savedAt || Date.now() };
     persistFiles();
     updateFileStatus();
   }
@@ -181,13 +183,14 @@
   async function saveProjectFile(saveAs) {
     const p = project;
     const text = JSON.stringify(serializeProject(), null, 2);
+    const sig = projectSig(p); // a fájlba kerülő állapoté — a mentés-ablak alatti szerkesztés „*” marad
     if (!fsaSupported) {
       // tartalék: letöltés (a böngésző a Letöltések mappába teszi)
       const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
       const name = fileNameOf(p) || suggestedName(p);
       triggerDownload(name, url);
       setTimeout(() => URL.revokeObjectURL(url), 2000);
-      markSaved(p, name);
+      markSaved(p, name, null, sig);
       flashSaved();
       return;
     }
@@ -213,7 +216,7 @@
       return;
     }
     fileHandles[p.id] = h;
-    markSaved(p, h.name);
+    markSaved(p, h.name, null, sig);
     addRecent(h, p);
     flashSaved();
   }

@@ -15,7 +15,6 @@
     initProjectUI();
     initCutoutUI();
     init3DUI();
-    initSidebarResizer();
     initLayersPanel();
     initQuoteUI();
     renderProjectTree();

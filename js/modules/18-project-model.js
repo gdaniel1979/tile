@@ -59,6 +59,10 @@
       groupId: d.groupId || null,
       groupKind: d.groupKind || null,         // "preWall" | "stairs"
       groupLabel: d.groupLabel || null,       // ember-olvasható csoport-felirat
+      // előtétfal-oldal: "front" | "left" | "right" | "top" — ettől a név átírható (régi mentésben a névből)
+      groupRole: d.groupRole || (d.groupKind === "preWall" && typeof d.name === "string"
+        ? (/: eleje$/.test(d.name) ? "front" : /: teteje$/.test(d.name) ? "top" : /: bal oldal$/.test(d.name) ? "left" : /: jobb oldal$/.test(d.name) ? "right" : null)
+        : null),
       parentSurfaceId: d.parentSurfaceId || null,  // szülő-felület (pl. fal, amire az előtétfal kerül)
       roomName: typeof d.roomName === "string" ? d.roomName : "",  // helyiség-csoport neve a projekt-fában (üres = nincs csoport)
       layout: normLayout(d.layout),

@@ -395,6 +395,21 @@
       eq(state.edgeNames.join(","), "É,K,K (2),NY", "törlés után");
     });
   });
+  test("egyedi alakú fal arányosan nyúlik; a sarok-szilikon a falak saját magasságával", () => {
+    withFreshProject((p) => {
+      const floor = p.surfaces[0];
+      generateWalls(floor, 2400);
+      const wallOf = (i) => p.surfaces.find((s) => s.fromFloorId === floor.id && s.fromEdgeIndex === i);
+      wallOf(0).points = [{ x: 0, y: 600 }, { x: 1500, y: 0 }, { x: 3000, y: 600 }, { x: 3000, y: 2400 }, { x: 0, y: 2400 }]; // ferde tető
+      wallOf(1).points = wallOf(1).points.map((q) => ({ x: q.x, y: q.y ? 2000 : 0 }));                                    // alacsonyabb fal
+      p.activeIndex = 0; loadActiveSurface();
+      state.points[1].x = 3600; state.points[2].x = 3600; afterGeometryChange();
+      eq(wallOf(0).points.length, 5, "a ferde tetejű fal alakja megmaradt");
+      eq(Math.round(wallOf(0).points[1].x), 1800, "a tetőpont arányosan eltolódott");
+      const sil = computeSiliconeForProject(p);
+      eq(sil.vertMm, 2000 + 2000 + 2400 + 2400, "fal-fal sarkok: a két fal közül az alacsonyabb magasság");
+    });
+  });
   test("falak automatikusan követik a padlót; kézzel törölt fal nem jön vissza", () => {
     withFreshProject((p) => {
       const floor = p.surfaces[0];

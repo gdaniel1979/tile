@@ -1,4 +1,16 @@
 "use strict";
+  // falmagasság-mező: a padló legutóbbi falmagassága (vagy 270 cm), a kijelzett egységben
+  function syncWallHeightField() {
+    if (!el.wallHeight || !project) return;
+    const s = project.surfaces[project.activeIndex];
+    const hMm = (s && s.mode === "floor" && s.wallHeightMm) || 2700;
+    el.wallHeight.value = fromMm(hMm).toFixed(state.unit === "cm" ? 1 : 0).replace(/\.0$/, "");
+    const has = !!(s && project.surfaces.some((w) => w.fromFloorId === s.id));
+    el.genWalls.title = has
+      ? "A falak frissítése: a megadott magasság mindegyikre, és a kézzel törölt falak is visszakerülnek (a méretüket egyébként automatikusan követik)"
+      : "A zárt padló minden éléhez egy fal-felület (szélesség = élhossz); a falak az élek neveit kapják";
+  }
+
   function syncControlsFromState() {
     [...el.modeSeg.children].forEach((c) => c.classList.toggle("active", c.dataset.mode === state.mode));
     [...el.unitSeg.children].forEach((c) => c.classList.toggle("active", c.dataset.unit === state.unit));
@@ -30,15 +42,13 @@
       const s = project.surfaces[project.activeIndex];
       el.preWallPanel.hidden = !(s && s.mode === "wall" && s.closed);
     }
-    // Falak generálása panel: generált gyermek-falon (fromFloorId) nincs
-    // értelme, és olyan padlón sem látszik, amiből már vannak generált falak
-    // (frissítéshez a figyelmeztető sáv "Falak frissítése" gombja való).
+    // Falak generálása panel: csak padlón. Ha a padlónak már vannak falai, a gomb
+    // frissíti őket (új magasság, kézzel törölt falak vissza) — a méretüket egyébként
+    // az automatikus igazítás tartja szinkronban.
     if (el.floorWallsPanel && project) {
       const s = project.surfaces[project.activeIndex];
-      const isGenWall = !!(s && s.mode === "wall" && s.fromFloorId);
-      const floorHasWalls = !!(s && s.mode === "floor" &&
-        project.surfaces.some((w) => w.fromFloorId === s.id));
-      el.floorWallsPanel.hidden = isGenWall || floorHasWalls;
+      el.floorWallsPanel.hidden = !(s && s.mode === "floor");
+      syncWallHeightField();
     }
     document.querySelectorAll(".off-unit").forEach((s) => (s.textContent = state.unit));
     el.offX.value = fromMm(state.layout.offXmm).toFixed(state.unit === "cm" ? 1 : 0);

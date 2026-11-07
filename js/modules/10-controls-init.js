@@ -21,6 +21,7 @@
     el.offX.value = fromMm(state.layout.offXmm).toFixed(state.unit === "cm" ? 1 : 0);
     el.offY.value = fromMm(state.layout.offYmm).toFixed(state.unit === "cm" ? 1 : 0);
     el.thr.value = fromMm(state.layout.thresholdMm).toFixed(state.unit === "cm" ? 1 : 0);
+    syncWallHeightField();
     afterGeometryChange();
     renderTileLibrary(); // a laptípus-méretek is a kijelzett egységet kövessék
   });

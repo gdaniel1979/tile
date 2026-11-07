@@ -62,6 +62,7 @@
     const right = rectSurface(label + ": jobb oldal", "wall", depthMm, heightMm, id, "preWall", label);
     const top   = rectSurface(label + ": teteje",     "wall", widthMm, depthMm,  id, "preWall", label);
     [front, left, right, top].forEach((s) => { s.parentSurfaceId = refWall.id; });
+    front.groupRole = "front"; left.groupRole = "left"; right.groupRole = "right"; top.groupRole = "top";
     project.surfaces.push(front, left, right, top);
     project.activeIndex = project.surfaces.indexOf(front);
     expandedProjects.add(store.activeProjectId);

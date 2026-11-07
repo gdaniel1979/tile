@@ -174,19 +174,23 @@
           z: parentPl.P0.z + H.z * lx + Down.z * ly,
         };
       }
+      // az oldal szerepe (régi mentésben még nincs: a név végződéséből)
+      const roleOf = (x) => x.groupRole || (/: eleje$/.test(x.name) ? "front" : /: teteje$/.test(x.name) ? "top" :
+        /: bal oldal$/.test(x.name) ? "left" : /: jobb oldal$/.test(x.name) ? "right" : null);
       let depthMm = 100;
-      const siblingLeft = surfaces.find((x) => x.groupId === s.groupId && /: bal oldal$/.test(x.name));
+      const siblingLeft = surfaces.find((x) => x.groupId === s.groupId && roleOf(x) === "left");
       if (siblingLeft) { let mx = 0; siblingLeft.points.forEach((p) => { if (p.x > mx) mx = p.x; }); depthMm = mx; }
       const topLeft = wallPoint(cutout.x, cutout.y);
       const topRight = wallPoint(cutout.x + cutout.w, cutout.y);
-      if (/: eleje$/.test(s.name)) {
+      const role = roleOf(s);
+      if (role === "front") {
         const P0 = { x: topLeft.x + N.x * depthMm, y: topLeft.y + N.y * depthMm, z: topLeft.z + N.z * depthMm };
         addPlacement(idx, P0, H, Down);
-      } else if (/: teteje$/.test(s.name)) {
+      } else if (role === "top") {
         addPlacement(idx, topLeft, H, N);
-      } else if (/: bal oldal$/.test(s.name)) {
+      } else if (role === "left") {
         addPlacement(idx, topLeft, N, Down);
-      } else if (/: jobb oldal$/.test(s.name)) {
+      } else if (role === "right") {
         addPlacement(idx, topRight, N, Down);
       }
     });
@@ -398,7 +402,7 @@
         render3D();
       });
     }
-    // 2D/3D váltó a vászon cím-sorában — független a bal oldali füektől:
+    // 2D/3D váltó a vászon cím-sorában — független a menüszalag füleitől:
     // bármelyik fülön lehetünk, a vászon külön dönthet 2D/3D nézet között.
     if (el.viewToggle) {
       el.viewToggle.addEventListener("click", (e) => {

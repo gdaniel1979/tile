@@ -243,7 +243,6 @@ input[type="number"]::-webkit-inner-spin-button { opacity: 0.45; }
   border: 1px solid var(--border); border-radius: var(--radius);
   overflow-y: auto; overflow-x: hidden;
 }
-.sidebar { width: 250px; display: flex; flex-direction: column; }
 .props-pane { width: 330px; }
 .nav-pane { width: 250px; }
 .sidebar-resizer { flex: 0 0 6px; cursor: col-resize; position: relative; }

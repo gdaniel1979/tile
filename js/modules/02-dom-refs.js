@@ -143,10 +143,7 @@
     viewToggle: document.getElementById("viewToggle"),
     view3dResetBtn: document.getElementById("view3dResetBtn"),
     compass3d: document.getElementById("compass3d"),
-    sidebarResizer: document.getElementById("sidebarResizer"),
-    sidebar: document.querySelector(".sidebar"),
     // 20. fázis (Rétegek panel)
-    layersPanel: document.getElementById("layersPanel"),
     // Keret (menüszalag, panelek, állapotsor)
     propsPane: document.getElementById("propsPane"),
     navPane: document.getElementById("navPane"),

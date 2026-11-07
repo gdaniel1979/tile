@@ -72,7 +72,16 @@
       else if (!isNew) r.updated.push(wname);
       w.name = wname;
       if (!resized) return;
-      w.points = [{ x: 0, y: 0 }, { x: len, y: 0 }, { x: len, y: h }, { x: 0, y: h }];
+      // egyedi alakú fal (pl. ferde tetőtéri fal): a pontok arányosan nyúlnak, az alak
+      // megmarad; téglalap (vagy új) fal: egyszerű téglalap
+      const isRect = w.points.length === 4 && w.points.every((q) =>
+        (Math.abs(q.x) < 0.01 || Math.abs(q.x - old.len) < 0.01) && (Math.abs(q.y) < 0.01 || Math.abs(q.y - old.h) < 0.01));
+      if (w.closed && !isRect && old.len > 0 && old.h > 0) {
+        const sx = len / old.len, sy = h / old.h;
+        w.points = w.points.map((q) => ({ x: q.x * sx, y: q.y * sy }));
+      } else {
+        w.points = [{ x: 0, y: 0 }, { x: len, y: 0 }, { x: len, y: h }, { x: 0, y: h }];
+      }
       w.closed = true;
       (w.cutouts || []).forEach((c, ci) => {
         const oldW = c.w;
@@ -106,7 +115,7 @@
   function generateWallsFromActive() {
     saveActiveSurface();
     const floor = project.surfaces[project.activeIndex];
-    if (floor.mode !== "floor") { alert("Az aktív felület nem padló. Válts a padlóra (vagy állítsd a típusát Padlóra az Alaprajz fülön)."); return; }
+    if (floor.mode !== "floor") { alert("Az aktív felület nem padló. Válts a padlóra (vagy állítsd a típusát Padlóra a Rajzolás fülön)."); return; }
     if (!floor.closed || floor.points.length < 3) { alert("Előbb rajzolj egy zárt padló-alaprajzot."); return; }
     // élnevek kötelezősége
     const n = floor.points.length; // zárt padlónál n él
@@ -114,7 +123,7 @@
     const missing = [];
     for (let i = 0; i < n; i++) if (!(names[i] && names[i].trim())) missing.push(i + 1);
     if (missing.length) {
-      alert("A falgeneráláshoz minden padló-élnek nevet kell adni.\nHiányzó él(ek): " + missing.join(", ") + ".\nAdd meg a neveket az Alaprajz fül „Élek” listájában.");
+      alert("A falgeneráláshoz minden padló-élnek nevet kell adni.\nHiányzó él(ek): " + missing.join(", ") + ".\nAdd meg a neveket a Tulajdonságok panel „Élek” listájában (Rajzolás fül).");
       return;
     }
     const hMm = toMm(parseFloat(el.wallHeight.value));
