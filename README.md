@@ -48,6 +48,7 @@ Windows 11 / Office-szerű elrendezés, világos és sötét témával (alapból
 
 - **Kiosztás-javaslat** – végigszámolja a lehetséges elhelyezéseket, és előnézettel ajánlja a legjobbakat
   (kiegyensúlyozott, legkevesebb lap, legszebb szélek).
+- **Beállítások másolása** – laptípus, fuga, minta és szél-igazítás egy lépésben a szoba összes falára.
 - **Minta húzása** – a lapminta egérrel a helyére tolható, tapadással; közben élő szélsőcsík-méretek,
   szükséges lapszám és hulladék.
 

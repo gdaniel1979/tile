@@ -3,7 +3,8 @@
   // Az aktív felületen, a beállított mintával végigszámolja a szóba jövő eltolásokat (és a
   // 90°-kal elforgatott lapot), majd három szempont szerint ad egy-egy különböző javaslatot.
   // A lapszám ugyanabból a számításból (computeLayout + vágási terv) jön, mint a végleges.
-  const SUGGEST_BUDGET_MS = 2500;  // ennyi számolási idő alatt annyi jelöltet néz, amennyi belefér
+  const SUGGEST_BUDGET_MS = 4000;  // nagyon nagy felületen ennyi számolás után megáll (egyébként minden jelöltet megnéz)
+  const SUGGEST_STEPS = 12;        // tengelyenként ennyi egyenletes lépés (+ a tapadási helyek)
   const SUGGEST_CHUNK_MS = 25;     // közben a felület használható marad
   let suggest = null;              // { key, before, items: [{ title, why, c }], running }
 
@@ -40,7 +41,7 @@
     } finally { Object.assign(state.layout, saved); }
   }
 
-  // A jelölt eltolások az idő-keretnek megfelelő sűrűséggel (perAxis: lépés tengelyenként)
+  // A jelölt eltolások (perAxis: egyenletes lépés tengelyenként)
   function suggestCandidates(rotated, perAxis) {
     const saved = layoutPlacement();
     Object.assign(state.layout, { rotated, alignMode: "none" });
@@ -103,24 +104,26 @@
     renderSuggest();
     el.suggestPanel.scrollIntoView({ block: "nearest", behavior: "smooth" });
     try {
-      const t0 = performance.now();
       run.now = evalPlacement(run.before);
-      evalPlacement(run.before);
-      const each = Math.max(0.2, (performance.now() - t0) / 2);
       // elforgatott lap: nem négyzetesnél; festett lapoknál és padlóhoz kötött falnál nem (szétesne a terv)
       const b = baseTile(), L = state.layout;
       const canRotate = Math.abs(b.wMm - b.hMm) > 0.5 && L.pattern !== "herringbone" && !Object.keys(L.overrides).length && !patternXLocked();
       const rots = canRotate ? [L.rotated, !L.rotated] : [L.rotated];
-      const perAxis = Math.max(2, Math.min(14, Math.floor(Math.sqrt(SUGGEST_BUDGET_MS / each / rots.length)) - 4));
-      const cands = rots.flatMap((r) => suggestCandidates(r, perAxis));
+      const cands = rots.flatMap((r) => suggestCandidates(r, SUGGEST_STEPS));
+      // szórt sorrend: ha az idő-keret miatt félbemarad, akkor is az egész tartományt mintázza
+      const N = cands.length, gcd = (a, b) => (b ? gcd(b, a % b) : a);
+      let step = Math.max(1, Math.round(N * 0.618));
+      while (gcd(step, N) !== 1) step++;
+      let spent = 0;
       const list = run.now ? [run.now] : [];
       let i = 0;
-      while (i < cands.length) {
+      while (i < N && spent < SUGGEST_BUDGET_MS) {
         if (suggest !== run || suggestKey() !== key) { if (suggest === run) { suggest = null; renderSuggest(); } return; } // közben szerkesztettek
         if (!inDrag) {
           const t = performance.now();
-          while (i < cands.length && performance.now() - t < SUGGEST_CHUNK_MS) { const c = evalPlacement(cands[i++]); if (c) list.push(c); }
-          el.suggestList.querySelector("progress").value = i / cands.length;
+          while (i < N && performance.now() - t < SUGGEST_CHUNK_MS) { const c = evalPlacement(cands[(i++ * step) % N]); if (c) list.push(c); }
+          spent += performance.now() - t;
+          el.suggestList.querySelector("progress").value = Math.max(i / N, spent / SUGGEST_BUDGET_MS);
         }
         await new Promise((r) => setTimeout(r));
       }

@@ -34,6 +34,8 @@
     linkToFloor: document.getElementById("linkToFloor"),
     linkToFloorRow: document.getElementById("linkToFloorRow"),
     linkToFloorHint: document.getElementById("linkToFloorHint"),
+    copyDialog: document.getElementById("copyDialog"),
+    copyTargets: document.getElementById("copyTargets"),
     suggestBtn: document.getElementById("suggestBtn"),
     suggestPanel: document.getElementById("suggestPanel"),
     suggestList: document.getElementById("suggestList"),

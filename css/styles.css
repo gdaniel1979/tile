@@ -613,3 +613,35 @@ html[data-pane-side="left"] .workspace { flex-direction: row-reverse; }
 .suggest-card .why { display: block; font-size: 11.5px; color: var(--muted); }
 .suggest-card canvas { display: block; width: 100%; height: 104px; margin: 6px 0 4px; }
 .suggest-card .narrow { color: var(--danger); }
+
+/* ===== Beállítások másolása ===== */
+.copy-dialog { width: 520px; max-width: 92vw; max-height: 86vh; padding: 0; color: var(--text); background: var(--card); border: 1px solid var(--border); border-radius: 10px; box-shadow: var(--shadow-lg); }
+.copy-dialog[open] { display: flex; flex-direction: column; }
+.copy-dialog::backdrop { background: rgba(0, 0, 0, 0.35); }
+.copy-body { padding: 0 22px 8px; overflow-y: auto; font-size: 13px; }
+.copy-body p { margin: 0 0 4px; }
+.copy-body h3 { font-size: 13px; font-weight: 600; margin: 12px 0 6px; }
+.copy-parts label, .copy-target { display: flex; align-items: center; gap: 8px; padding: 4px 6px; border-radius: 4px; cursor: pointer; }
+.copy-parts label:hover, .copy-target:hover { background: var(--hover); }
+.copy-parts em, .copy-target em { margin-left: auto; font-style: normal; font-size: 12px; color: var(--muted); text-align: right; }
+.copy-picks { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+.copy-targets { max-height: 260px; overflow-y: auto; border: 1px solid var(--border); border-radius: 6px; padding: 4px; }
+.copy-room { padding: 6px 6px 2px; font-size: 12px; font-weight: 600; color: var(--muted); }
+.copy-body .copy-warn { margin-top: 8px; color: var(--danger); }
+.copy-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 22px 16px; border-top: 1px solid var(--border); }
+
+/* Keskenyebb ablakban a Kiosztás fül nagy gombjai egymás alatti kis gombok, egészen
+   keskenyen csak ikonok (a súgószöveg megmarad), hogy a menüszalag kiférjen */
+.rstack { display: flex; flex: 0 0 auto; white-space: nowrap; }
+@media (max-width: 1680px) {
+  .rstack { flex-direction: column; justify-content: center; gap: 2px; }
+  .rstack .rbtn.big { flex-direction: row; justify-content: flex-start; gap: 6px; height: auto; min-height: 0; min-width: 0; width: auto; max-width: none; flex: 0 0 auto; padding: 4px 6px; }
+  .rstack .rbtn.big .ic-svg { width: 16px; height: 16px; }
+  [data-rtab="layout"] #clearOverrides > span { display: none; }
+  [data-rtab="layout"] .rgroup { padding-left: 4px; padding-right: 4px; }
+  #alignSeg button { padding-left: 5px; padding-right: 5px; }
+}
+@media (max-width: 1400px) {
+  .rbtn.big.shrink { min-width: 0; }
+  .rbtn.big.shrink > span { display: none; }
+}

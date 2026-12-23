@@ -458,6 +458,28 @@
       });
     });
   });
+  test("beállítások másolása: csak a kért részek, a szoba falaira; a forrás és a többi érintetlen", () => {
+    withFreshProject((p) => {
+      p.tileTypes.push({ ...p.tileTypes[0], id: "t2", wMm: 200, hMm: 200 });
+      generateWalls(p.surfaces[0], 2400);
+      const other = blankSurface("Másik padló", "floor"); p.surfaces.push(other);
+      const k = p.surfaces.find((s) => s.name === "K");
+      p.activeIndex = p.surfaces.indexOf(k); loadActiveSurface();
+      generatePreWallOnActive("WC", 100, 0, 800, 1200, 200);
+      p.activeIndex = p.surfaces.indexOf(k); loadActiveSurface();
+      state.tiles.baseId = "t2"; state.tiles.groutMm = 5; Object.assign(state.layout, { pattern: "offset", offsetPct: 33, alignMode: "center" });
+      saveActiveSurface();
+      const ids = defaultCopyTargets(k);
+      eq(ids.length, 3 + 4, "alapból a másik 3 fal és az előtétfal 4 oldala");
+      eq(ids.includes(p.surfaces[0].id) || ids.includes(other.id), false, "padló nincs köztük");
+      eq(copySettings(k, ids, ["tile", "pattern"]), 7, "darabszám");
+      const e = p.surfaces.find((s) => s.name === "É");
+      eq([e.baseId, e.layout.pattern, e.layout.offsetPct].join(), "t2,offset,33", "laptípus és minta átment");
+      eq([e.groutMm, e.layout.alignMode].join(), "3,none", "a nem kért fuga és igazítás maradt");
+      eq(p.surfaces[0].baseId, "t1", "a padló érintetlen");
+      eq(e.layout !== k.layout && e.layout.overrides !== k.layout.overrides, true, "nincs közös hivatkozás");
+    });
+  });
   test("azonosítók egyediek; ajánlat érvényessége helyi dátummal", () => {
     eq(new Set(Array.from({ length: 5000 }, newSurfaceId)).size, 5000, "felület-azonosítók");
     eq(addDaysIso("2026-09-29", 30), "2026-10-29", "érvényesség");
