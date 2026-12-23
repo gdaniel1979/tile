@@ -410,6 +410,7 @@
         if (!b) return;
         const view = b.dataset.view;
         const is3d = view === "3d";
+        if (is3d && patternMode) setPatternMode(false); // a mintát csak a 2D rajzon lehet húzni
         [...el.viewToggle.children].forEach((c) => c.classList.toggle("active", c === b));
         canvas.style.display = is3d ? "none" : "block";
         el.board3d.style.display = is3d ? "block" : "none";

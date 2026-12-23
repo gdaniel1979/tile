@@ -13,7 +13,7 @@
     el.untiledColor.addEventListener("change", save);
     el.cutoutDraw.addEventListener("click", () => {
       cutoutMode = !cutoutMode;
-      if (cutoutMode) { paintMode = false; el.paintMode.checked = false; }
+      if (cutoutMode) { paintMode = false; el.paintMode.checked = false; if (patternMode) setPatternMode(false); }
       setCutoutDrawUI();
       pendingCutout = null;
       render();
@@ -127,6 +127,7 @@
     el.paintMode.addEventListener("change", () => {
       paintMode = el.paintMode.checked;
       if (paintMode) {
+        if (patternMode) setPatternMode(false);
         state.selected = null;
         cutoutMode = false; pendingCutout = null;
         setCutoutDrawUI();

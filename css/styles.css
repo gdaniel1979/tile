@@ -589,3 +589,16 @@ html[data-pane-side="left"] .workspace { flex-direction: row-reverse; }
 .instance-box { max-width: 420px; margin: 16px; padding: 22px 24px; background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-lg); }
 .instance-box h2 { margin: 0 0 8px; font-size: 16px; }
 .instance-box p { margin: 0 0 16px; font-size: 13px; line-height: 1.5; color: var(--muted); }
+
+/* ===== Minta húzása: élő adatok a vászon tetején ===== */
+.pattern-info {
+  position: absolute; top: 10px; left: 10px; z-index: 5; max-width: calc(100% - 200px);
+  display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 7px 12px; font-size: 12.5px; pointer-events: none;
+  background: var(--card); color: var(--muted); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow);
+}
+.pattern-info[hidden] { display: none; }
+.pattern-info span { white-space: nowrap; }
+.pattern-info strong { color: var(--text); font-variant-numeric: tabular-nums; }
+.pattern-info strong.narrow, .pattern-info .worse { color: var(--danger); }
+.pattern-info em { font-style: normal; font-weight: 600; }
+.pattern-info .better { color: var(--accent); }

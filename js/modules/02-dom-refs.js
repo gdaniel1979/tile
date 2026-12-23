@@ -34,6 +34,8 @@
     linkToFloor: document.getElementById("linkToFloor"),
     linkToFloorRow: document.getElementById("linkToFloorRow"),
     linkToFloorHint: document.getElementById("linkToFloorHint"),
+    patternDrag: document.getElementById("patternDrag"),
+    patternInfo: document.getElementById("patternInfo"),
     offX: document.getElementById("offX"),
     offY: document.getElementById("offY"),
     tileTotal: document.getElementById("tileTotal"),

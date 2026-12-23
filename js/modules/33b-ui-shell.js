@@ -93,6 +93,7 @@
     if (PROPS_TITLES[tab]) showProps(tab);
     // a festés és a kivágás-rajzolás a saját fülén él: máshol ne maradjon észrevétlenül bekapcsolva
     if ((paintMode && tab !== "layout") || (cutoutMode && tab !== "plan")) exitCanvasModes();
+    if (patternMode && tab !== "layout") setPatternMode(false);
     // az Anyag / Ajánlat / Fájl (projekt adatai) minden felület friss számaival
     if (tab === "material" || tab === "quote" || tab === "file") recomputeAllSurfacesMaterial();
     if (tab === "file") renderFileInfo();

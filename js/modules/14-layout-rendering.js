@@ -396,6 +396,9 @@
     return {
       base, minX, minY, maxX, maxY, grout, tileW, tileH, pitchX, pitchY,
       offX, offY, originX: minX + offX, originY: minY + offY,
+      // átlós / halszálka: a minta közepe (a szél-igazítás ezekre nem értelmezhető, csak a kézi eltolás)
+      ctrX: (minX + maxX) / 2 + (state.layout.alignMode === "none" ? state.layout.offXmm : 0),
+      ctrY: (minY + maxY) / 2 + (state.layout.alignMode === "none" ? state.layout.offYmm : 0),
     };
   }
 

@@ -17,6 +17,7 @@
     init3DUI();
     initLayersPanel();
     initFieldKeys();
+    initPatternDrag();
     initQuoteUI();
     renderProjectTree();
     renderTileLibrary();
@@ -32,4 +33,6 @@
     await initProjectFiles(); // .lapterv fájlok: Megnyitás / Mentés, fájl-handle-ök visszatöltése
   }
 
-  init();
+  // csak ha minden modul betöltődött (lassú hálózaton a tár hamarabb elkészülhet, mint az utolsó script)
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();

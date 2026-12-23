@@ -420,6 +420,28 @@
       eq(slanted.cutLabels.some((c) => c.corners), true, "a ferde vágás sarka a feliraton");
     });
   });
+  test("minta húzása: normalizálás után ugyanaz a rajz, a festett lapok a mintával mozognak", () => {
+    withFreshProject((p) => {
+      p.tileTypes.push({ ...p.tileTypes[0], id: "t2" });
+      const snap = () => { const r = getLayout(); return JSON.stringify([r.stats.tilesNeeded, r.tiles.map((t) => [Math.round(t.rect.x), Math.round(t.rect.y), t.typeId]).sort()]); };
+      ["straight", "offset"].forEach((pat) => {
+        Object.assign(state.layout, { pattern: pat, alignMode: "none", offXmm: 1000, offYmm: -777, overrides: { "0_1": "t2", "-1_2": "t2" } });
+        const before = snap();
+        normalizePatternOffset();
+        eq(snap(), before, pat + ": változatlan rajz");
+        eq(state.layout.offXmm >= 0 && state.layout.offXmm < 303, true, pat + ": X egy osztáson belül");
+      });
+      Object.assign(state.layout, { pattern: "straight", offXmm: 103, offYmm: 0, overrides: {} });
+      const s = patternEdgeStrips(computeGrid());
+      eq(s.left, 100, "bal csík"); eq(Math.round(s.right), Math.round((3000 - 103) % 303), "jobb csík");
+      ["diagonal", "herringbone"].forEach((pat) => {
+        Object.assign(state.layout, { pattern: pat, offXmm: 0, offYmm: 0 });
+        const a = JSON.stringify(getLayout().tiles[0]);
+        state.layout.offXmm = 70;
+        eq(JSON.stringify(getLayout().tiles[0]) !== a, true, pat + ": az eltolás hat");
+      });
+    });
+  });
   test("azonosítók egyediek; ajánlat érvényessége helyi dátummal", () => {
     eq(new Set(Array.from({ length: 5000 }, newSurfaceId)).size, 5000, "felület-azonosítók");
     eq(addDaysIso("2026-09-29", 30), "2026-10-29", "érvényesség");

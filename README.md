@@ -46,6 +46,9 @@ Windows 11 / Office-szerű elrendezés, világos és sötét témával (alapból
 - **Kötésminták** – egyenes, eltolt (téglakötés), átlós 45°, halszálka (45°-osan elforgatva is).
 - **Szél-igazítás** – „középre” vagy „minimum csík” a túl keskeny szélső csíkok ellen; kézi rács-eltolás.
 
+- **Minta húzása** – a lapminta egérrel a helyére tolható, tapadással; közben élő szélsőcsík-méretek,
+  szükséges lapszám és hulladék.
+
 ### Vágási terv
 - Minden vágott darab kódot kap (pl. **3a**), a kód a rajzon is megjeleníthető.
 - **Téglalap-pakolás** – a maradékok többször is felhasználódnak; forgatható laptípusnál 90°-os forgatás.

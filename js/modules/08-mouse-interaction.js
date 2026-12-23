@@ -51,6 +51,7 @@
       return;
     }
     if (e.button === 0) {
+      if (patternMode) { startPatternDrag(m); return; }
       // Kivágás méret-feliratra kattintás: a click megnyitja a szerkesztőt
       if (cutoutLabelAt(m.x, m.y)) return;
       // Festés mód: a kattintás/húzás lapokat fest, nem szerkeszt
@@ -119,7 +120,7 @@
   // Húzás: képkockánként egyszer dolgozzuk fel (az egér ennél sűrűbben jelez)
   window.addEventListener("mousemove", (e) => {
     if (!drag) return;
-    pendingMove = getMouse(e);
+    pendingMove = { ...getMouse(e), shift: e.shiftKey, alt: e.altKey };
     if (!moveRaf) moveRaf = requestAnimationFrame(flushMove);
   });
   function flushMove() {
@@ -136,6 +137,8 @@
       state.view.ox = drag.ox + (m.x - drag.startX);
       state.view.oy = drag.oy + (m.y - drag.startY);
       render({ viewOnly: true });
+    } else if (drag.type === "pattern") {
+      patternDragTo(m, m);
     } else if (drag.type === "vertex") {
       let wp = snapWorld(screenToWorld(m.x, m.y));
       const prev = state.points[(drag.index - 1 + state.points.length) % state.points.length];
@@ -192,7 +195,9 @@
     const wasDrag = drag;
     drag = null;
     if (!wasDrag) return;
-    if (wasDrag.type === "cutout") {
+    if (wasDrag.type === "pattern") {
+      endPatternDrag(wasDrag);
+    } else if (wasDrag.type === "cutout") {
       if (pendingCutout && pendingCutout.w > 5 && pendingCutout.h > 5) {
         state.cutouts.push({ ...pendingCutout, kind: newCutoutKind, name: "" });
         selectedCutout = state.cutouts.length - 1; // az új kivágás kijelölve (méretek látszanak)
@@ -221,6 +226,7 @@
     const m = getMouse(e);
     // Ha épp húztunk csúcsot/panoltunk/kivágást, ne adjunk hozzá pontot
     if (justDragged) { justDragged = false; return; }
+    if (patternMode) return;
 
     // Kivágás méret-felirat: kattintásra szerkeszthető
     const cl = cutoutLabelAt(m.x, m.y);
@@ -280,6 +286,7 @@
   // Hover-kurzor: jelezze, mi van az egér alatt
   canvas.addEventListener("mousemove", (e) => {
     if (drag) return;
+    if (patternMode) { canvas.style.cursor = "grab"; return; }
     const m = getMouse(e);
     if (cutoutLabelAt(m.x, m.y)) { canvas.style.cursor = "text"; return; }
     if (cutoutMode) { canvas.style.cursor = "crosshair"; return; }
@@ -298,7 +305,7 @@
   // Dupla kattintás egy pontra: törlés; egy élre: új töréspont beszúrása
   canvas.addEventListener("dblclick", (e) => {
     // festés, kivágás-rajzolás és kijelölt kivágás közben a kontúr nem szerkeszthető
-    if (paintMode || cutoutMode || selectedCutout >= 0) return;
+    if (paintMode || cutoutMode || patternMode || selectedCutout >= 0) return;
     const m = getMouse(e);
     const vi = vertexAt(m.x, m.y);
     if (vi >= 0) { deleteVertex(vi); return; }
@@ -343,6 +350,8 @@
       }
     }
     if (e.key === "Escape") {
+      if (drag && drag.type === "pattern") { cancelPatternDrag(); return; }
+      if (patternMode) { setPatternMode(false); return; }
       if (paintMode || cutoutMode) { exitCanvasModes(); return; } // előbb a rajzoló mód zárul
       state.selected = null;
       selectedCutout = -1;

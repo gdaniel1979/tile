@@ -95,7 +95,7 @@
     if (g && state.layout.pattern === "diagonal") {
       const th = Math.PI / 4, ux = Math.cos(th), uy = Math.sin(th), vx = -uy, vy = ux;
       const pU = g.tileW + g.grout, pV = g.tileH + g.grout;
-      const cx = (g.minX + g.maxX) / 2, cy = (g.minY + g.maxY) / 2;
+      const cx = g.ctrX, cy = g.ctrY;
       const dx = wx - cx, dy = wy - cy;
       const lu = dx * ux + dy * uy, lv = dx * vx + dy * vy;
       const i = Math.floor(lu / pU), j = Math.floor(lv / pV);
@@ -226,7 +226,7 @@
   function layoutCacheKey(g) {
     const L = state.layout;
     return JSON.stringify([
-      g.base.id, g.minX, g.minY, g.maxX, g.maxY, g.grout, g.tileW, g.tileH, g.originX, g.originY,
+      g.base.id, g.minX, g.minY, g.maxX, g.maxY, g.grout, g.tileW, g.tileH, g.originX, g.originY, g.ctrX, g.ctrY,
       state.points, state.closed, (state.cutouts || []).map((c) => [c.x, c.y, c.w, c.h]),
       L.pattern, L.offsetPct, L.herringboneTilted, L.overrides,
       state.tiles.types.map((t) => [t.id, t.name, tileRotatable(t)]), state.unit, factoryEdgesOn(),
@@ -510,7 +510,7 @@
     const ux = Math.cos(th), uy = Math.sin(th);   // lap-szélesség tengely
     const vx = -Math.sin(th), vy = Math.cos(th);  // lap-magasság tengely
     const pU = tileW + grout, pV = tileH + grout;
-    const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
+    const cx = g.ctrX, cy = g.ctrY;
     const cutouts = state.cutouts || [];
     const cells = cutoutCells(cutouts);
 
@@ -599,7 +599,7 @@
     const u2xWorld = (W - H) * ax + (H + W) * bx;
     const u2yWorld = (W - H) * ay + (H + W) * by;
     // Forgatás középpontja: a felület bbox-közepe
-    const ctrX = (minX + maxX) / 2, ctrY = (minY + maxY) / 2;
+    const { ctrX, ctrY } = g;
     const cutouts = state.cutouts || [];
     const cells = cutoutCells(cutouts);
 
