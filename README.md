@@ -69,6 +69,7 @@ Windows 11 / Office-szerű elrendezés, világos és sötét témával (alapból
   élvédő profil; tartalék %, költségszámítás egységárakkal.
 - **Árajánlat** – megrendelő, ajánlatadó, munkadíj a terv mennyiségeiből, egyedi tételek,
   27% ÁFA vagy alanyi adómentes; közvetlen PDF-mentés vagy nyomtatás.
+- **Bevásárlólista** – a rendelendő anyagok egész csomagra (lapnál dobozra) kerekítve: PDF, nyomtatás, szöveg.
 
 ### Mentés és export
 - **Automatikus mentés** a böngésző IndexedDB-jébe; visszavonás / újra (Ctrl+Z, Ctrl+Y).

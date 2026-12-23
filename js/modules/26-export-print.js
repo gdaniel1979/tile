@@ -60,7 +60,7 @@
     const usedArea = s.tilesNeeded * s.tileAreaMm2;
     const wastePct = usedArea > 0 ? (1 - s.areaMm2 / usedArea) * 100 : 0;
     const pct = overagePct();
-    const finalTiles = Math.ceil(s.tilesNeeded * (1 + pct / 100));
+    const finalTiles = ceilQty(s.tilesNeeded * (1 + pct / 100));
     let groutKg = null;
     if (s.groutAreaMm2 != null) {
       const base = baseTile();
@@ -91,7 +91,6 @@
     saveActiveSurface();
     const savedIndex = project.activeIndex;
     const sections = [];
-    const agg = {};
     let totalAreaMm2 = 0;
 
     for (let i = 0; i < project.surfaces.length; i++) {
@@ -109,32 +108,29 @@
       sections.push({ name: s.name, mode: s.mode, img, m, cuts, plan });
       if (m && lastStats) {
         totalAreaMm2 += lastStats.areaMm2;
-        const t = project.tileTypes.find((x) => x.id === s.baseId);
-        if (!agg[s.baseId]) agg[s.baseId] = { name: t ? t.name : "?", tiles: 0, finalTiles: 0 };
-        agg[s.baseId].tiles += m.tilesNeeded;
-        agg[s.baseId].finalTiles += m.finalTiles;
       }
     }
 
     project.activeIndex = savedIndex;
     loadActiveSurface();
     render();
-    return { sections, agg, totalAreaMm2 };
+    return { sections, totalAreaMm2 };
   }
 
   // Összesítő táblázatok, egyszerű szöveges sorokkal: [{ title, head?, rows, strongLast? }]
   function planSummaryTables(data) {
-    const { agg, totalAreaMm2 } = data;
+    const { totalAreaMm2 } = data;
     const tables = [{ title: "Összesítő", rows: [
       ["Projekt", project.name],
       ["Felületek", project.surfaces.length + " db"],
       ["Összes burkolt terület", (totalAreaMm2 / 1e6).toFixed(2) + " m²"],
     ] }];
 
-    const keys = Object.keys(agg);
-    if (keys.length) {
+    // típusonként az egész projektre, egyszer kerekítve — ugyanaz a szám, mint az Anyag fülön
+    const byType = computeProjectTileNumbersByType(project);
+    if (byType.length) {
       tables.push({ title: "Lapszükséglet típusonként (egész projekt)", head: ["Laptípus", "Szükséges", "Tartalékkal"],
-        rows: keys.map((k) => [agg[k].name, agg[k].tiles + " db", agg[k].finalTiles + " db"]) });
+        rows: byType.map((g) => [g.name, g.needed + " db", ceilQty(g.needed * (1 + overagePct() / 100)) + " db"]) });
     }
 
     // Anyagszükséglet: ragasztó + fuga (összes) + szilikon (sarok-hosszak, kartusok)
@@ -153,14 +149,14 @@
     if (glueKg > 0) {
       const glueLbl = GLUE_LABELS[mat.gluePreset] || "Ragasztó";
       matRows.push(["Ragasztó (" + glueLbl + ")", glueKg.toFixed(2) + " kg (+" + glueWaste + "% tartalék)"]);
-      matRows.push(["Ragasztó csomag szükséglet", Math.ceil(glueKg / GLUE_PACK_KG) + " db zsák (" + GLUE_PACK_KG + " kg)"]);
+      matRows.push(["Ragasztó csomag szükséglet", ceilQty(glueKg / GLUE_PACK_KG) + " db zsák (" + GLUE_PACK_KG + " kg)"]);
     }
     if (groutKg > 0) {
       const lbl = GROUT_LABELS[mat.groutPreset] || "Fuga";
       matRows.push(["Fuga (" + lbl + ")", groutKg.toFixed(2) + " kg (+" + overage + "% tartalék)"]);
       const packKg = GROUT_PACK_KG[mat.groutPreset] || 5;
       const packName = GROUT_PACK_NAME[mat.groutPreset] || "csomag";
-      if (packKg > 0) matRows.push(["Fuga csomag szükséglet", Math.ceil(groutKg / packKg) + " db " + packName + " (" + packKg + " kg)"]);
+      if (packKg > 0) matRows.push(["Fuga csomag szükséglet", ceilQty(groutKg / packKg) + " db " + packName + " (" + packKg + " kg)"]);
     }
     if (totLen > 0) {
       const t = computeSiliconeTubes(totLen, mat);

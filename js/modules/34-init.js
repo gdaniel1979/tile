@@ -19,6 +19,7 @@
     initFieldKeys();
     initPatternDrag();
     initCopySettings();
+    initShoppingList();
     initCutoutDistances();
     el.suggestBtn.addEventListener("click", runSuggest);
     initQuoteUI();

@@ -355,6 +355,16 @@
             </div>
             <div class="rgroup-label">Élvédő profil</div>
           </div>
+          <div class="rgroup">
+            <div class="rgroup-body">
+              <button class="rbtn big" id="shopPdf" title="A rendelendő anyagok listája PDF-fájlba, egész csomagra kerekítve (az egész projekt)"><i class="ic" data-ic="pdf"></i><span>Bevásárló-<br>lista PDF</span></button>
+              <div class="rcol">
+                <button class="rbtn" id="shopPrint" title="A bevásárlólista nyomtatása"><i class="ic" data-ic="print"></i><span>Nyomtatás</span></button>
+                <button class="rbtn" id="shopCopy" title="A bevásárlólista a vágólapra kerül, e-mailbe vagy üzenetbe beilleszthető"><i class="ic" data-ic="layers"></i><span>Másolás</span></button>
+              </div>
+            </div>
+            <div class="rgroup-label">Bevásárlólista</div>
+          </div>
         </div>
 
         <!-- AJÁNLAT -->
@@ -809,6 +819,8 @@
         <h3>5. Anyag és költség</h3>
         <p>Projekt-szintű összesítés: burkolat laptípusonként, ragasztó, fuga, szilikon, élvédő és költség (Tulajdonságok panel). A ragasztó, a fuga, a szilikon típusa, tartaléka és egységára, valamint az élvédő folyóméter-ára a menüszalagon állítható. A szilikon a padlóból generált falak sarkaiba kerül; az élvédő az élek listájában és a kivágásoknál jelölhető (a vásznon piros vonal).</p>
 
+        <p><strong>Bevásárlólista</strong> (Anyag fül): az egész projekt rendelendő anyagai egy oldalon, egész csomagra kerekítve: lap, ragasztó, fugázó, szilikon, élvédő. Menthető PDF-be, nyomtatható, vagy szövegként másolható e-mailbe. Ha a laptípusnál (Burkolat fül) megadod, hány <strong>db van egy dobozban</strong>, egész dobozra kerekít. Ahol van egységár, a várható költség is szerepel.</p>
+
         <h3>6. Árajánlat</h3>
         <p>A megrendelő, az ajánlat száma, kelte (üresen a nyomtatás napja) és érvényessége, a munkadíjak (Ft/m² padlóra és falra, Ft/fm élvédőre és szilikonozásra — a mennyiségek a tervből jönnek), az egyedi tételek (pl. bontás, kiszállás) és a megjegyzés a Tulajdonságok panelen adható meg; az <strong>ajánlatadó</strong> adatait elég egyszer megadni. A menüszalagon: <strong>ÁFA</strong> (27% vagy alanyi adómentes), <strong>Anyagköltség az ajánlatban</strong> (ugyanazokkal a számokkal és árakkal, mint az Anyag fülön; ár nélküli anyag kimarad, erről figyelmeztetés szól), az <strong>Árajánlat PDF</strong> (közvetlenül PDF-fájlba ment) és a <strong>Nyomtatás</strong> (a böngésző nyomtatási ablaka).</p>
 
@@ -892,5 +904,6 @@
   <script src="js/modules/40-layout-suggest.js"></script>
   <script src="js/modules/41-copy-settings.js"></script>
   <script src="js/modules/42-cutout-distances.js"></script>
+  <script src="js/modules/43-shopping-list.js"></script>
 </body>
 </html>

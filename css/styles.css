@@ -533,6 +533,7 @@ html[data-pane-side="left"] .workspace { flex-direction: row-reverse; }
   #printArea .qt-no { font-size: 14px; font-weight: 400; letter-spacing: 0; color: #444; }
   #printArea .qt-meta { color: #333; margin-bottom: 2px; }
   #printArea .qt-table { margin-top: 14px; }
+  #printArea .sl-box { width: 14px; }
   #printArea .qt-table th { background: #f0f0f0; }
   #printArea .qt-table .num, #printArea .qt-totals .num { text-align: right; white-space: nowrap; }
   #printArea .qt-group td { font-weight: 700; background: #fafafa; }
@@ -644,4 +645,6 @@ html[data-pane-side="left"] .workspace { flex-direction: row-reverse; }
 @media (max-width: 1400px) {
   .rbtn.big.shrink { min-width: 0; }
   .rbtn.big.shrink > span { display: none; }
+  [data-rtab="material"] .rgroup { padding-left: 4px; padding-right: 4px; }
+  [data-rtab="material"] .rrow { gap: 4px; }
 }

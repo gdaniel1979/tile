@@ -180,6 +180,7 @@
     types.forEach((t) => {
       if (!(typeof t.thicknessMm === "number" && t.thicknessMm > 0)) t.thicknessMm = 8;
       if (!(typeof t.pricePerTile === "number" && t.pricePerTile >= 0)) t.pricePerTile = 0;
+      if (!(typeof t.perBox === "number" && t.perBox > 0)) t.perBox = 0; // db/doboz (0 = nincs megadva)
     });
     let surfaces = (Array.isArray(p.surfaces) && p.surfaces.length)
       ? p.surfaces.map((s) => normSurface(s, types[0].id))

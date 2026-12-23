@@ -10,6 +10,7 @@
       hMm: base ? base.hMm : 300,
       thicknessMm: base ? (base.thicknessMm || 8) : 8,
       pricePerTile: 0,
+      perBox: 0,
       fillKind: "color",
       color: randomTileColor(),
       imageUrl: null,
@@ -142,6 +143,25 @@
     });
     priceRow.append(prLbl, prIn, prU);
 
+    // darab/doboz — a bevásárlólista egész dobozra kerekít
+    const boxRow = document.createElement("div");
+    boxRow.className = "thick-row";
+    boxRow.title = "Hány lap van egy dobozban (a dobozon vagy az adatlapon szerepel). A bevásárlólista egész dobozra kerekít; üresen hagyva darabban számol.";
+    const bxLbl = document.createElement("span");
+    bxLbl.className = "u"; bxLbl.textContent = "Doboz:";
+    const bxIn = document.createElement("input");
+    bxIn.type = "number"; bxIn.min = "0"; bxIn.step = "1"; bxIn.placeholder = "–";
+    bxIn.value = type.perBox > 0 ? type.perBox : "";
+    const bxU = document.createElement("span");
+    bxU.className = "u"; bxU.textContent = "db/doboz";
+    bxIn.addEventListener("change", () => {
+      const v = Math.round(parseFloat(bxIn.value));
+      type.perBox = v > 0 ? v : 0;
+      bxIn.value = type.perBox || "";
+      tilesSave();
+    });
+    boxRow.append(bxLbl, bxIn, bxU);
+
     // kitöltés típusa + szín
     const fill = document.createElement("div");
     fill.className = "fill-row";
@@ -220,7 +240,7 @@
     });
     updateFillVisibility();
 
-    fields.append(dim, thickRow, priceRow, fill, imgRow, rotRow);
+    fields.append(dim, thickRow, priceRow, boxRow, fill, imgRow, rotRow);
     body.append(sw, fields);
     card.appendChild(body);
     return card;

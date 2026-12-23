@@ -495,6 +495,20 @@
       c.x = -100; eq(cutoutGap(c, "left").mm, -100, "kilógó kivágás: negatív");
     });
   });
+  test("bevásárlólista: dobozra kerekít, és mindenhol ugyanaz a tartalékos lapszám", () => {
+    eq([50, 90, 100, 110, 115].map((n) => ceilQty(n * (1 + 10 / 100))).join(), "55,99,110,121,127", "kerekítés lebegőpontos hiba nélkül");
+    withFreshProject((p) => {
+      eq(shoppingListData().rows.some((r) => /Burkolólap/.test(r.name)), true, "van lap a listán");
+      generateWalls(p.surfaces[0], 2400);
+      Object.assign(p.tileTypes[0], { perBox: 6, pricePerTile: 1000 });
+      const d = shoppingListData(), need = computeProjectTileNumbers(p).needed, qty = ceilQty(need * 1.1), boxes = Math.ceil(qty / 6);
+      eq(d.rows[0].buy, boxes + " doboz (" + boxes * 6 + " db)", "egész doboz");
+      eq(d.rows[0].price, boxes * 6 * 1000, "a megvett darabszám ára");
+      const t = planSummaryTables(collectPlanData()).find((x) => /Lapszükséglet/.test(x.title));
+      eq(t.rows[0].slice(1).join(), need + " db," + qty + " db", "a PDF terv összesítője egyezik");
+      eq(computeProjectCosts(p).lines[0].qty, qty, "az ajánlat mennyisége egyezik");
+    });
+  });
   test("azonosítók egyediek; ajánlat érvényessége helyi dátummal", () => {
     eq(new Set(Array.from({ length: 5000 }, newSurfaceId)).size, 5000, "felület-azonosítók");
     eq(addDaysIso("2026-09-29", 30), "2026-10-29", "érvényesség");

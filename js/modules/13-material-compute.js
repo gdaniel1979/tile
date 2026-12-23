@@ -1,4 +1,7 @@
 "use strict";
+  // Felfelé kerekítés darabra, a lebegőpontos maradék nélkül (100 × 1,1 = 110,00000000000001 → 110)
+  const ceilQty = (v) => Math.ceil(v - 1e-6);
+
   function computeProjectTileNumbers(p) {
     let area = 0, total = 0, whole = 0, cut = 0, needed = 0, usedArea = 0;
     p.surfaces.forEach((s) => {
@@ -162,7 +165,7 @@
     const wasteFrac = Math.max(0, m.silWastePct || 0) / 100;
     const volumeMm3 = totalLengthMm * widthMm * depthMm;
     const volumeMl = volumeMm3 / 1000; // mm³ → ml (1 ml = 1 cm³ = 1000 mm³)
-    const tubes = Math.ceil((volumeMl * (1 + wasteFrac)) / tubeMl);
+    const tubes = ceilQty((volumeMl * (1 + wasteFrac)) / tubeMl);
     return { volumeMl, tubes };
   }
 
@@ -227,19 +230,19 @@
     computeProjectTileNumbersByType(p).forEach((g) => {
       const t = (p.tileTypes || []).find((x) => x.id === g.id);
       const price = t && typeof t.pricePerTile === "number" ? t.pricePerTile : 0;
-      const qty = Math.ceil(g.needed * (1 + overage / 100));
-      lines.push({ kind: "tiles", name: "Burkolólap — " + (t ? t.name : g.name), qty, unit: "db", unitPrice: price, total: qty * price });
+      const qty = ceilQty(g.needed * (1 + overage / 100));
+      lines.push({ kind: "tiles", typeId: g.id, name: "Burkolólap — " + (t ? t.name : g.name), qty, unit: "db", unitPrice: price, total: qty * price });
     });
     const tn = computeProjectTileNumbers(p);
     const glueKg = (tn.area / 1e6) * (GLUE_KG_PER_M2[m.gluePreset] || 5) * (1 + Math.max(0, m.glueWastePct || 0) / 100);
     if (glueKg > 0) {
-      const qty = Math.ceil(glueKg / GLUE_PACK_KG), price = m.gluePricePack || 0;
+      const qty = ceilQty(glueKg / GLUE_PACK_KG), price = m.gluePricePack || 0;
       lines.push({ kind: "glue", name: "Csemperagasztó — " + (GLUE_LABELS[m.gluePreset] || "") + " (" + GLUE_PACK_KG + " kg)", qty, unit: "zsák", unitPrice: price, total: qty * price });
     }
     const groutKg = computeProjectGroutMass(p) * (1 + overage / 100);
     const groutPackKg = GROUT_PACK_KG[m.groutPreset] || 5;
     if (groutKg > 0 && groutPackKg > 0) {
-      const qty = Math.ceil(groutKg / groutPackKg), price = m.groutPricePack || 0;
+      const qty = ceilQty(groutKg / groutPackKg), price = m.groutPricePack || 0;
       const packName = GROUT_PACK_NAME[m.groutPreset] || "csomag";
       lines.push({ kind: "grout", name: "Fugázó — " + (GROUT_LABELS[m.groutPreset] || "") + " (" + groutPackKg + " kg)", qty, unit: packName, unitPrice: price, total: qty * price });
     }
@@ -270,7 +273,7 @@
         el.prTilesByType.innerHTML = '<div class="mat-row"><span>Lap szükséglet:</span> <strong>–</strong></div>';
       } else {
         const parts = groups.map((g) => {
-          const finalTiles = Math.ceil(g.needed * (1 + overage / 100));
+          const finalTiles = ceilQty(g.needed * (1 + overage / 100));
           const wastePct = g.usedArea > 0 ? (1 - g.area / g.usedArea) * 100 : 0;
           const surfList = g.surfaceNames.length ? g.surfaceNames.join(", ") : "";
           return '<div class="tile-group">'
@@ -295,7 +298,7 @@
       const packKg = GROUT_PACK_KG[m.groutPreset] || 5;
       const packName = GROUT_PACK_NAME[m.groutPreset] || "csomag";
       if (massKg > 0 && packKg > 0) {
-        const packs = Math.ceil(massKg / packKg);
+        const packs = ceilQty(massKg / packKg);
         el.prGroutPacks.textContent = packs + " db " + packName + " (" + packKg + " kg/" + packName + ")";
       } else {
         el.prGroutPacks.textContent = "–";
@@ -310,7 +313,7 @@
       el.prGlueArea.textContent = tn.area > 0 ? (tn.area / 1e6).toFixed(2) + " m² × " + kgPerM2 + " kg/m²" : "–";
       el.prGlueMass.textContent = glueKg > 0 ? glueKg.toFixed(2) + " kg (+" + glueWaste + "% tartalék)" : "–";
       if (glueKg > 0) {
-        const packs = Math.ceil(glueKg / GLUE_PACK_KG);
+        const packs = ceilQty(glueKg / GLUE_PACK_KG);
         el.prGluePacks.textContent = packs + " db zsák (" + GLUE_PACK_KG + " kg)";
       } else {
         el.prGluePacks.textContent = "–";

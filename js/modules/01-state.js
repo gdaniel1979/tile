@@ -34,6 +34,7 @@
         id: "t1", name: "Alap lap",
         wMm: 300, hMm: 600,
         thicknessMm: 8,               // lapvastagság mm-ben (fuga- és szilikon-térfogathoz)
+        perBox: 0,                    // db/doboz a bevásárlólistához (0 = nincs megadva)
         pricePerTile: 0,              // Ft/db (költségszámításhoz, 0 = nincs ár)
         fillKind: "color",            // "color" | "image"
         color: "#b9c4cf",
