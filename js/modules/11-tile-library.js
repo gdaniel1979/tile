@@ -36,7 +36,6 @@
     if (state.layout.paintTypeId === id) state.layout.paintTypeId = fallback;
     Object.keys(state.layout.overrides).forEach((k) => { if (state.layout.overrides[k] === id) delete state.layout.overrides[k]; });
     renderTileLibrary();
-    render();
     tilesSave();
   }
 
@@ -155,7 +154,7 @@
     colorWrap.className = "fill-color-wrap";
     const color = document.createElement("input");
     color.type = "color"; color.value = type.color;
-    color.addEventListener("input", () => { type.color = color.value; applyFill(sw, type); });
+    color.addEventListener("input", () => { type.color = color.value; applyFill(sw, type); render(); });
     color.addEventListener("change", tilesSave);
     colorWrap.appendChild(color);
     const kindLbl = document.createElement("span");
@@ -201,7 +200,7 @@
     const rotCb = document.createElement("input");
     rotCb.type = "checkbox";
     rotCb.checked = tileRotatable(type);
-    rotCb.addEventListener("change", () => { type.rotatable = rotCb.checked; tilesSave(); render(); });
+    rotCb.addEventListener("change", () => { type.rotatable = rotCb.checked; tilesSave(); });
     const rotLbl = document.createElement("span");
     rotLbl.className = "u";
     rotLbl.textContent = "Nincs mintairány, a darab forgatható";
@@ -244,6 +243,7 @@
     el.groutColor.addEventListener("input", () => {
       state.tiles.groutColor = el.groutColor.value;
       renderTileLibrary(); // a minták kerete a fuga színét tükrözi
+      render();
     });
     el.groutColor.addEventListener("change", tilesSave);
   }

@@ -50,7 +50,7 @@
     pendingFlush = false;
     // a teljes (képekkel együtti) JSON csak itt, throttle-ölve készül el
     const snap = JSON.stringify(serializeStore());
-    idbSet(STORE_KEY, snap).then(() => { saveFailed = false; }).catch((e) => {
+    return idbSet(STORE_KEY, snap).then(() => { saveFailed = false; }).catch((e) => {
       if (!saveFailed) {
         saveFailed = true;
         setTimeout(() => alert(

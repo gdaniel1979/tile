@@ -182,6 +182,7 @@
 
   // ---- PDF terv -------------------------------------------------------------------------------
   async function buildPlanPdf() {
+    await preloadProjectImages();
     const data = collectPlanData({ jpeg: true });
     if (!data) { alert("Előbb rajzolj legalább egy felületet."); return null; }
     const title = (project.name || "Projekt") + " — lapkiosztási terv";

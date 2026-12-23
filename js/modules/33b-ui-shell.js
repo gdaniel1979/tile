@@ -91,6 +91,8 @@
     });
     document.querySelectorAll("[data-rtab]").forEach((p) => { p.hidden = p.dataset.rtab !== tab; });
     if (PROPS_TITLES[tab]) showProps(tab);
+    // a festés és a kivágás-rajzolás a saját fülén él: máshol ne maradjon észrevétlenül bekapcsolva
+    if ((paintMode && tab !== "layout") || (cutoutMode && tab !== "plan")) exitCanvasModes();
     // az Anyag / Ajánlat / Fájl (projekt adatai) minden felület friss számaival
     if (tab === "material" || tab === "quote" || tab === "file") recomputeAllSurfacesMaterial();
     if (tab === "file") renderFileInfo();

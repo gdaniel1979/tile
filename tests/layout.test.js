@@ -395,6 +395,36 @@
       eq(state.edgeNames.join(","), "É,K,K (2),NY", "törlés után");
     });
   });
+  test("élhossz átírása: a téglalap és az L alak derékszögű marad", () => {
+    withFreshProject(() => {
+      const pts = () => state.points.map((q) => Math.round(q.x) + "," + Math.round(q.y)).join(" ");
+      setEdgeLength(0, 3600);
+      eq(pts(), "0,0 3600,0 3600,2000 0,2000", "szélesség");
+      setEdgeLength(3, 2500); // záró él: a párja van, átírható
+      eq(pts(), "0,0 3600,0 3600,2500 0,2500", "magasság a záró élről");
+      state.points = [[0, 0], [3000, 0], [3000, 2000], [1800, 2000], [1800, 2600], [0, 2600]].map(([x, y]) => ({ x, y }));
+      setEdgeLength(0, 3500);
+      eq(pts(), "0,0 3500,0 3500,2000 1800,2000 1800,2600 0,2600", "L alak");
+      state.points = [[0, 0], [2000, 0], [900, 1500]].map(([x, y]) => ({ x, y }));
+      eq(edgeLocked(2), true, "háromszög záró éle nem írható");
+    });
+  });
+  test("ferde falú helyiség: a fuga és a vágott darabok a valódi alakból", () => {
+    withFreshProject(() => {
+      state.layout.pattern = "straight";
+      state.points = [[0, 0], [3000, 0], [2400, 2000], [0, 2000]].map(([x, y]) => ({ x, y }));
+      const slanted = getLayout();
+      state.points = [[0, 0], [2700, 0], [2700, 2000], [0, 2000]].map(([x, y]) => ({ x, y }));
+      const g2 = getLayout().stats.groutAreaMm2;
+      eq(Math.abs(slanted.stats.groutAreaMm2 / g2 - 1) < 0.15, true, "a fuga hasonló, mint azonos területű téglalapnál");
+      eq(slanted.cutLabels.some((c) => c.corners), true, "a ferde vágás sarka a feliraton");
+    });
+  });
+  test("azonosítók egyediek; ajánlat érvényessége helyi dátummal", () => {
+    eq(new Set(Array.from({ length: 5000 }, newSurfaceId)).size, 5000, "felület-azonosítók");
+    eq(addDaysIso("2026-09-29", 30), "2026-10-29", "érvényesség");
+    eq(addDaysIso("2026-12-31", 1), "2027-01-01", "évváltás");
+  });
   test("egyedi alakú fal arányosan nyúlik; a sarok-szilikon a falak saját magasságával", () => {
     withFreshProject((p) => {
       const floor = p.surfaces[0];

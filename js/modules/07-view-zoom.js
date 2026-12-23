@@ -31,6 +31,6 @@
     // Tartsuk az egér alatti pontot a helyén
     state.view.ox = sx - before.x * state.view.scale;
     state.view.oy = sy - before.y * state.view.scale;
-    render();
+    render({ viewOnly: true });
   }
 

@@ -14,9 +14,26 @@
     const img = new Image();
     e = { img, loaded: false };
     imageCache[url] = e;
-    img.onload = () => { e.loaded = true; render(); };
+    e.ready = new Promise((resolve) => {
+      img.onload = () => {
+        e.loaded = true;
+        needRebuild3D = true; // a 3D textúrák még a kép nélkül készülhettek
+        render(); render3D();
+        resolve();
+      };
+      img.onerror = () => resolve();
+    });
     img.src = url;
     return null;
+  }
+
+  // A projekt összes képének betöltése (PDF, nyomtatás előtt — különben a még meg
+  // nem nézett felületek a kép nélkül kerülnének bele)
+  function preloadProjectImages() {
+    const urls = new Set();
+    project.tileTypes.forEach((t) => { if (t.fillKind === "image" && t.imageUrl) urls.add(t.imageUrl); });
+    project.surfaces.forEach((s) => (s.cutouts || []).forEach((c) => { if (c.imageUrl) urls.add(c.imageUrl); }));
+    return Promise.all([...urls].map((u) => { getImage(u); return imageCache[u].ready; }));
   }
 
   // Feltöltött kép lekicsinyítése (max. méret px), hogy elférjen a localStorage-ban
@@ -30,7 +47,9 @@
       const cv = document.createElement("canvas");
       cv.width = cw; cv.height = ch;
       cv.getContext("2d").drawImage(img, 0, 0, cw, ch);
-      try { cb(cv.toDataURL("image/jpeg", 0.82)); }
+      // átlátszó kép (pl. ajtórajz PNG) WebP-ben marad átlátszó; JPEG-ben fekete lenne a háttere
+      const alpha = /^data:image\/(png|webp|gif|svg)/.test(dataUrl);
+      try { cb(cv.toDataURL(alpha ? "image/webp" : "image/jpeg", alpha ? 0.85 : 0.82)); }
       catch (_) { cb(dataUrl); }
     };
     img.onerror = () => cb(dataUrl);
@@ -194,9 +213,14 @@
       (a, b) => pieces[b].w - pieces[a].w || pieces[b].h - pieces[a].h,                                        // szélesség
     ];
     let best = null;
+    const tried = new Set();
     for (const cmp of orders) {
-      const plan = packGuillotine(pieces, idx.slice().sort((a, b) => cmp(a, b) || a - b), tileW, tileH, o);
-      if (!best || plan.length < best.length) best = plan;
+      const ord = idx.slice().sort((a, b) => cmp(a, b) || a - b);
+      const sig = ord.join();
+      if (tried.has(sig)) continue; // ugyanaz a sorrend ugyanazt a tervet adná
+      tried.add(sig);
+      const plan = packGuillotine(pieces, ord, tileW, tileH, o, best ? best.length : Infinity);
+      if (plan) best = plan;
     }
     // Elforgatott minták (átlós, 45°-os halszálka): ha minden darab valódi alakja
     // (poly) ismert, a sokszög-párosítást is kipróbáljuk — pl. két fél-háromszög
@@ -281,7 +305,8 @@
     return fe;
   }
 
-  function packGuillotine(pieces, order, tileW, tileH, o) {
+  // limit: ennyi (vagy több) lapos terv már nem érdekes → null
+  function packGuillotine(pieces, order, tileW, tileH, o, limit) {
     const tiles = [];
     // a darab lehetséges állásai (méret + a gyári-él oldalak az adott állásban)
     const orientations = (pc) => {
@@ -295,19 +320,18 @@
       return list.map((x) => ({ ...x, fe: rotateEdges(fe, x.rot) }));
     };
     // elhelyezés egy szabad részben: melyik sarokba kerülhet (gyári él szabály nélkül csak bal-felső)
-    const cornersIn = (f, ori) => {
-      const xs = o.factoryEdges ? [f.x, f.x + f.w - ori.w] : [f.x];
-      const ys = o.factoryEdges ? [f.y, f.y + f.h - ori.h] : [f.y];
-      const out = [];
-      xs.forEach((x) => ys.forEach((y) => {
-        const fe = ori.fe;
-        if (fe.l && x > CUT_TOL) return;
-        if (fe.t && y > CUT_TOL) return;
-        if (fe.r && x + ori.w < tileW - CUT_TOL) return;
-        if (fe.b && y + ori.h < tileH - CUT_TOL) return;
-        out.push({ x: Math.max(f.x, x), y: Math.max(f.y, y) });
-      }));
-      return out;
+    const cornerIn = (f, ori) => {
+      const fe = ori.fe, n = o.factoryEdges ? 2 : 1;
+      for (let a = 0; a < n; a++) {
+        const x = a ? f.x + f.w - ori.w : f.x;
+        if ((fe.l && x > CUT_TOL) || (fe.r && x + ori.w < tileW - CUT_TOL)) continue;
+        for (let b = 0; b < n; b++) {
+          const y = b ? f.y + f.h - ori.h : f.y;
+          if ((fe.t && y > CUT_TOL) || (fe.b && y + ori.h < tileH - CUT_TOL)) continue;
+          return { x: Math.max(f.x, x), y: Math.max(f.y, y) };
+        }
+      }
+      return null;
     };
     for (const i of order) {
       const pc = pieces[i];
@@ -320,17 +344,17 @@
           const rest = f.w * f.h - ori.w * ori.h;
           const shortSide = Math.min(f.w - ori.w, f.h - ori.h);
           if (pick && !(rest < pick.rest - 1e-6 || (Math.abs(rest - pick.rest) <= 1e-6 && shortSide < pick.shortSide))) return;
-          const c = cornersIn(f, ori)[0];
+          const c = cornerIn(f, ori);
           if (c) pick = { t, fi, ori, at: c, rest, shortSide };
         });
       }));
       if (!pick) {
         // új lap: az első olyan állás/sarok, ami a szabálynak megfelel
         const t = { pieces: [], free: [{ x: 0, y: 0, w: tileW, h: tileH }] };
-        tiles.push(t);
+        if (tiles.push(t) >= limit) return null;
         for (const ori of oris) {
           if (ori.w > tileW + CUT_TOL || ori.h > tileH + CUT_TOL) continue;
-          const c = cornersIn(t.free[0], ori)[0];
+          const c = cornerIn(t.free[0], ori);
           if (c) { pick = { t, fi: 0, ori, at: c }; break; }
         }
         if (!pick) pick = { t, fi: 0, ori: oris[0], at: { x: 0, y: 0 } }; // biztonsági tartalék

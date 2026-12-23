@@ -76,7 +76,7 @@
     src.tileTypes.forEach((t) => {
       let newId = t.id;
       if (project.tileTypes.some((x) => x.id === newId)) {
-        newId = "t" + Date.now().toString(36) + Math.floor(Math.random() * 1e4);
+        newId = uniqueId("t");
       }
       idMap[t.id] = newId;
       project.tileTypes.push({ ...t, id: newId });

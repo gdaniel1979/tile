@@ -16,10 +16,11 @@
     initCutoutUI();
     init3DUI();
     initLayersPanel();
+    initFieldKeys();
     initQuoteUI();
     renderProjectTree();
     renderTileLibrary();
-    window.addEventListener("resize", resizeCanvas);
+    window.addEventListener("resize", () => resizeCanvas());
     resizeCanvas();
     renderEdgeList();
     updateSummary();

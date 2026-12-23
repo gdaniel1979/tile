@@ -583,3 +583,9 @@ html[data-pane-side="left"] .workspace { flex-direction: row-reverse; }
 }
 .toast[hidden] { display: none; }
 @media print { .toast { display: none !important; } }
+
+/* ===== Másik ablakban nyitva ===== */
+.instance-overlay { position: fixed; inset: 0; z-index: 200; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, 0.45); }
+.instance-box { max-width: 420px; margin: 16px; padding: 22px 24px; background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-lg); }
+.instance-box h2 { margin: 0 0 8px; font-size: 16px; }
+.instance-box p { margin: 0 0 16px; font-size: 13px; line-height: 1.5; color: var(--muted); }

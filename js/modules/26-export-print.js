@@ -49,7 +49,9 @@
   function exportPNG() {
     const img = buildPlanImage(2000, { codes: !!state.layout.showCodes });
     if (!img) { alert("Előbb rajzolj egy (zárt) alaprajzot."); return; }
-    triggerDownload("lapkiosztas.png", img.url);
+    const s = project.surfaces[project.activeIndex];
+    const name = [project.name, s && s.roomName, s && s.name].filter(Boolean).join(" - ").replace(/[\\/:*?"<>|]+/g, "_");
+    triggerDownload((name || "lapkiosztas") + ".png", img.url);
   }
 
   function materialNumbers() {
@@ -216,7 +218,8 @@
   }
 
   // Egész projekt nyomtatása (a böngésző nyomtatási ablakával)
-  function printPlan() {
+  async function printPlan() {
+    await preloadProjectImages();
     const data = collectPlanData();
     if (!data) { alert("Előbb rajzolj legalább egy felületet."); return; }
     populateProjectPrint(data);

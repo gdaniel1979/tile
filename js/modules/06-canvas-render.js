@@ -147,7 +147,8 @@
     ctx.closePath();
   }
 
-  function render() {
+  // opts.viewOnly: csak a nézet mozdult (nagyítás, eltolás) — az anyagszámok nem változtak
+  function render(opts) {
     const { w, h } = cssSize();
     ctx.clearRect(0, 0, w, h);
     labelRects = [];
@@ -155,7 +156,7 @@
     drawGrid();
     const layoutRes = canComputeLayout() ? getLayout() : null;
     if (layoutRes && state.layout.show) drawLayoutResult(layoutRes, { codes: !!state.layout.showCodes });
-    publishLayoutStats(layoutRes);
+    if (!(opts && opts.viewOnly)) publishLayoutStats(layoutRes);
     drawCutouts();
     drawSnapGuides();
     drawPolygon();

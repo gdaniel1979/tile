@@ -69,6 +69,7 @@ Windows 11 / Office-szerű elrendezés, világos és sötét témával (alapból
   Mentés (Ctrl+S), Mentés másként (Ctrl+Shift+S); több fájl lehet nyitva, a `*` jelzi a mentetlen változást,
   bezáráskor figyelmeztet. A telepített appban a .lapterv fájl dupla kattintással is megnyílik.
   Legutóbbi fájlok listája (10 db). Firefoxban / iPaden a Mentés letöltésként működik.
+- **Egyszerre egy ablak** – ha az app két ablakban van nyitva, csak az egyik ír a közös tárba; a szerkesztés átvehető.
 - **Biztonsági mentés** – az összes projekt egy JSON-fájlba, és visszaállítás belőle.
 - **PNG** (aktív felület) és **közvetlen PDF-mentés** (vektoros, jsPDF + beágyazott Noto Sans betű, offline is)
   vagy nyomtatás (teljes projekt: rajzok, számok, vágási terv, összesítő; árajánlat).

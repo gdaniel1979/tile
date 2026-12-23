@@ -113,11 +113,12 @@
     input.select();
     labelEditor = { input };
 
+    const shown = input.value;
     let committed = false;
     const commit = () => {
       if (committed) return;
       committed = true;
-      const v = parseFloat(input.value);
+      const v = input.value === shown ? NaN : parseFloat(input.value); // változatlan: ne kerekítsük a méretet
       closeLabelEditor();
       if (v > 0) onCommitMm(toMm(v));
     };

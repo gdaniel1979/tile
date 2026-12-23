@@ -25,6 +25,7 @@
         nameInput.value = state.edgeNames[i] || "";
         nameInput.addEventListener("change", () => {
           state.edgeNames[i] = nameInput.value.trim();
+          render(); // a név a rajzon is látszik
           save();
         });
         nameField.appendChild(nameInput);
@@ -65,7 +66,7 @@
       lenInput.type = "number";
       lenInput.step = state.unit === "cm" ? "0.1" : "1";
       lenInput.value = fromMm(edgeLengthMm(i)).toFixed(state.unit === "cm" ? 1 : 0);
-      lenInput.disabled = isClosing;
+      lenInput.disabled = edgeLocked(i);
       lenInput.addEventListener("change", () => {
         const mm = toMm(parseFloat(lenInput.value));
         if (mm > 0) setEdgeLength(i, mm);
@@ -91,6 +92,29 @@
 
       list.appendChild(item);
     }
+  }
+
+  // Tab a listákban: az érték véglegesítésekor a lista újraépül, ezért a következő
+  // mezőt sorszám szerint keressük meg (különben a fókusz elveszne)
+  function keepTabOrder(list) {
+    const fields = () => [...list.querySelectorAll("input:not([type=file]), select")].filter((x) => !x.disabled);
+    list.addEventListener("keydown", (e) => {
+      if (e.key !== "Tab") return;
+      const i = fields().indexOf(e.target), k = i + (e.shiftKey ? -1 : 1);
+      if (i < 0 || k < 0 || k >= fields().length) return;
+      e.preventDefault();
+      e.target.blur(); // lefut a change → újraépülhet a lista
+      const next = fields()[k];
+      if (next) { next.focus(); if (next.select) next.select(); }
+    });
+  }
+  function initFieldKeys() {
+    [el.edgeList, el.cutoutList].forEach((l) => l && keepTabOrder(l));
+    // Enter véglegesít és kilép a mezőből — utána a Ctrl+Z már a tervet vonja vissza
+    document.addEventListener("keydown", (e) => {
+      const t = e.target;
+      if (e.key === "Enter" && t.tagName === "INPUT" && (t.type === "number" || t.type === "text")) t.blur();
+    });
   }
 
   // ---- Összegzés / állapot frissítés -------------------------------------

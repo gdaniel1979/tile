@@ -145,6 +145,7 @@
   //              stats, degenerate? }
   // =======================================================================
 
+  const WHOLE_TOL_MM2 = 50; // ennél kisebb hiány (kb. 1 cm-es sarok) még egész lap
   function newLayoutAcc() {
     return { total: 0, whole: 0, cut: 0, tilesAreaSumMm2: 0, tiles: [], cutLabels: [], needPieces: [], byType: {} };
   }
@@ -176,7 +177,7 @@
         tileNo++;
         const pieces = t.pieces.map((pc, k) => {
           const li = idxs[pc.i]; // a darab indexe a cutLabels / needPieces tömbben
-          const code = tileNo + String.fromCharCode(97 + k);
+          const code = tileNo + (k >= 26 ? String.fromCharCode(96 + Math.floor(k / 26)) : "") + String.fromCharCode(97 + (k % 26));
           acc.cutLabels[li].code = code;
           return { code, li, x: pc.x, y: pc.y, w: pc.w, h: pc.h, rot: pc.rot, fe: pc.fe, poly: pc.poly || null };
         });
@@ -257,6 +258,16 @@
     const j0 = Math.floor((minY - originY) / pitchY) - 1;
     const j1 = Math.ceil((maxY - originY) / pitchY) + 1;
 
+    // a kontúr élei befoglaló téglalappal: a belső lapoknál nincs mit vágni, a ferde
+    // éllel érintett lapoknál pedig a valódi sokszöggel számolunk
+    const edges = p.map((a, k) => {
+      const b = p[(k + 1) % p.length];
+      return { x0: Math.min(a.x, b.x), x1: Math.max(a.x, b.x), y0: Math.min(a.y, b.y), y1: Math.max(a.y, b.y),
+        slanted: Math.abs(a.x - b.x) > 0.01 && Math.abs(a.y - b.y) > 0.01 };
+    });
+    const anySlanted = edges.some((e) => e.slanted);
+    const cells = anySlanted ? cutoutCells(cutouts) : null;
+
     const acc = newLayoutAcc();
     for (let j = j0; j <= j1; j++) {
       const rowShift = offFrac ? (((j * offFrac) % 1) * pitchX) : 0;
@@ -267,6 +278,42 @@
         const y1 = y0 + tileH;
         if (x1 < minX || x0 > maxX || y1 < minY || y0 > maxY) continue;
 
+        const near = edges.filter((e) => e.x1 >= x0 && e.x0 <= x1 && e.y1 >= y0 && e.y0 <= y1);
+        const key = i + "_" + j;
+        const rect = { x: x0, y: y0, w: tileW, h: tileH };
+        if (!near.length && !cutouts.some((c) => c.x < x1 && c.x + c.w > x0 && c.y < y1 && c.y + c.h > y0)) {
+          // teljesen belül (egész lap) vagy teljesen kívül
+          if (!pointInPolygon((x0 + x1) / 2, (y0 + y1) / 2, p)) continue;
+          const type = overrideType(key, base);
+          acc.tilesAreaSumMm2 += tileW * tileH;
+          acc.total++; acc.whole++;
+          bumpType(acc.byType, type, true, tileW * tileH);
+          acc.tiles.push({ key, typeId: type.id, rect });
+          continue;
+        }
+        if (near.some((e) => e.slanted)) {
+          // ferde fal: a darab valódi alakja (területe, levágott sarkai)
+          const o = { x: x0, y: y0 };
+          const piece = clipPolygonByConvex(p, [o, { x: x1, y: y0 }, { x: x1, y: y1 }, { x: x0, y: y1 }]);
+          if (piece.length < 3) continue;
+          const rest = pieceMinusCutouts(piece, cutouts, cells, o, 1, 0, 0, 1);
+          if (rest.area < tileW * tileH * 0.004) continue;
+          const type = overrideType(key, base);
+          acc.tilesAreaSumMm2 += rest.area;
+          acc.total++;
+          const isWhole = rest.area >= tileW * tileH - WHOLE_TOL_MM2;
+          if (isWhole) acc.whole++;
+          else {
+            acc.cut++;
+            const poly = toTileFrame(piece, o, 1, 0, 0, 1);
+            acc.cutLabels.push(slantedCutLabel(rest.cx, rest.cy, rest.w, rest.h, poly, rest.area));
+            acc.needPieces.push({ w: rest.w, h: rest.h, typeId: type.id, fe: factoryEdgesOf(rest.lu0, rest.lu1, rest.lv0, rest.lv1, tileW, tileH), poly });
+          }
+          bumpType(acc.byType, type, isWhole, rest.area);
+          acc.tiles.push({ key, typeId: type.id, rect });
+          continue;
+        }
+
         // A lap burkolható részei maximális téglalapokra bontva
         const subs = cutTilePieces(x0, y0, x1, y1, p, cutouts);
         let area = 0;
@@ -275,7 +322,7 @@
         acc.tilesAreaSumMm2 += area;
 
         // egyedi felülírás: a cellához rendelt típus megjelenése, ha van
-        const type = overrideType(i + "_" + j, base);
+        const type = overrideType(key, base);
 
         acc.total++;
         const isWhole = subs.length === 1 && subs[0].w >= tileW - 0.5 && subs[0].h >= tileH - 0.5;
@@ -299,11 +346,13 @@
             const text = rectangular ? fmtDim(cbw, cbh) : ("L " + fmtDim(cbw, cbh) + " / " + fmtDim(big.w, big.h));
             acc.cutLabels.push({ x: big.x + big.w / 2, y: big.y + big.h / 2, w: cbw, h: cbh, text });
             const fe = factoryEdgesOf(cbx0 - x0, cbx1 - x0, cby0 - y0, cby1 - y0, tileW, tileH);
-            acc.needPieces.push({ w: cbw, h: cbh, typeId: type.id, fe });
+            // ferde falú felületen a sokszög-párosításhoz a téglalap alak is kell
+            const poly = anySlanted ? [[cbx0, cby0], [cbx1, cby0], [cbx1, cby1], [cbx0, cby1]].map(([x, y]) => ({ x: x - x0, y: y - y0 })) : undefined;
+            acc.needPieces.push({ w: cbw, h: cbh, typeId: type.id, fe, poly });
             bumpType(acc.byType, type, false, idx === 0 ? area : 0);
           });
         }
-        acc.tiles.push({ key: i + "_" + j, typeId: type.id, rect: { x: x0, y: y0, w: tileW, h: tileH } });
+        acc.tiles.push({ key, typeId: type.id, rect });
       }
     }
     return finishLayout(g, acc, tileW, tileH);
@@ -497,7 +546,7 @@
         if (rest.area < tileW * tileH * 0.004) continue; // gyakorlatilag nincs burkolható rész
         acc.tilesAreaSumMm2 += rest.area;
 
-        const isWhole = rest.area >= tileW * tileH * 0.985;
+        const isWhole = rest.area >= tileW * tileH - WHOLE_TOL_MM2;
         const key = i + "_" + j;
         const type = overrideType(key, base);
         acc.total++;
@@ -604,7 +653,7 @@
           if (rest.area < t.tw * t.th * 0.004) return; // gyakorlatilag nincs burkolható rész
           acc.tilesAreaSumMm2 += rest.area;
 
-          const isWhole = rest.area >= t.tw * t.th * 0.985;
+          const isWhole = rest.area >= t.tw * t.th - WHOLE_TOL_MM2;
           acc.total++;
           const key = i + "_" + j + "_" + idx;
           const type = overrideType(key, base);
@@ -673,7 +722,13 @@
     ctx.fillStyle = state.tiles.groutColor;
     ctx.fillRect(tl.x, tl.y, br.x - tl.x, br.y - tl.y);
 
+    // a vászonra nem eső lapokat kihagyjuk (nagyításnál ez a többség)
+    const dpr = ctx.getTransform().a || 1;
+    const va = screenToWorld(0, 0), vb = screenToWorld(ctx.canvas.width / dpr, ctx.canvas.height / dpr);
+    const offscreen = (xs, ys) => Math.max(...xs) < va.x || Math.min(...xs) > vb.x || Math.max(...ys) < va.y || Math.min(...ys) > vb.y;
     res.tiles.forEach((t) => {
+      if (t.quad ? offscreen(t.quad.map((q) => q.x), t.quad.map((q) => q.y))
+        : (t.rect.x + t.rect.w < va.x || t.rect.x > vb.x || t.rect.y + t.rect.h < va.y || t.rect.y > vb.y)) return;
       const type = typeById.get(t.typeId) || base;
       if (t.quad) {
         drawQuadFill(type, t.quad);

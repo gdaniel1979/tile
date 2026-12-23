@@ -20,6 +20,18 @@
     });
   }
 
+  // Festés / kivágás-rajzolás kikapcsolása (Esc, menüszalag-fül váltása)
+  function exitCanvasModes() {
+    if (!paintMode && !cutoutMode) return;
+    paintMode = false; el.paintMode.checked = false;
+    cutoutMode = false; pendingCutout = null;
+    drag = null;
+    setCutoutDrawUI();
+    canvas.style.cursor = "crosshair";
+    render();
+    save();
+  }
+
   // A Kivágás gomb megjelenése a rajzolás mód szerint (bekapcsolva kiemelt)
   function setCutoutDrawUI() {
     el.cutoutDraw.classList.toggle("active-mode", cutoutMode);

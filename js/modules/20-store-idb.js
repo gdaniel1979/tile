@@ -3,6 +3,14 @@
   let store = null;
   const STORE_KEY = "tile-planner-store";
 
+  // ---- Egyszerre egy ablak -------------------------------------------------------
+  // A telepített app és a böngészőfül ugyanazt a tárat használja; két nyitott ablak
+  // egymás munkáját írná felül. A Web Lock-ot egy ablak birtokolja, a többi egy
+  // párbeszédet mutat, ahonnan átvehető a szerkesztés (38-instance.js).
+  let instanceActive = true;
+  let instanceDecided;
+  const instanceReady = new Promise((r) => { instanceDecided = r; });
+
   // ---- IndexedDB tároló (a localStorage 5-10 MB-os limitje helyett) ----
   // Egyetlen "kv" object store, key-value (key="tile-planner-store",
   // value = JSON-stringre szerializált store snapshot).
@@ -32,6 +40,9 @@
     }));
   }
   function idbSet(key, value) {
+    return instanceReady.then(() => (instanceActive ? idbWrite(key, value) : undefined));
+  }
+  function idbWrite(key, value) {
     return idbOpen().then((db) => new Promise((resolve, reject) => {
       const tx = db.transaction(IDB_STORE, "readwrite");
       tx.objectStore(IDB_STORE).put(value, key);

@@ -34,11 +34,18 @@
     return -1;
   }
 
+  // Ennyi elmozdulás alatt még kattintás: a remegő kéz ne rántsa a pontot a rácsra
+  const DRAG_START_PX = 4;
+  let downAt = { x: 0, y: 0 };  // a gomb lenyomásának helye
+  let moveRaf = 0, pendingMove = null;
+
   canvas.addEventListener("contextmenu", (e) => e.preventDefault());
 
   canvas.addEventListener("mousedown", (e) => {
+    flushMove();
     justDragged = false;
     const m = getMouse(e);
+    downAt = m;
     if (e.button === 2) {
       drag = { type: "pan", startX: m.x, startY: m.y, ox: state.view.ox, oy: state.view.oy, moved: false };
       return;
@@ -87,9 +94,9 @@
         return;
       }
       // Élhossz-feliratra kattintás: a click majd megnyitja a szerkesztőt,
-      // ne induljon helyette él-húzás. (A záró él felirata nem szerkeszthető.)
+      // ne induljon helyette él-húzás. (A záró élé csak akkor, ha van párhuzamos párja.)
       const li = labelAt(m.x, m.y);
-      if (li >= 0 && li !== closingEdgeIndex()) return;
+      if (li >= 0 && !edgeLocked(li)) return;
 
       const ei = edgeAt(m.x, m.y);
       if (ei >= 0) {
@@ -109,15 +116,26 @@
     }
   });
 
+  // Húzás: képkockánként egyszer dolgozzuk fel (az egér ennél sűrűbben jelez)
   window.addEventListener("mousemove", (e) => {
     if (!drag) return;
-    const m = getMouse(e);
+    pendingMove = getMouse(e);
+    if (!moveRaf) moveRaf = requestAnimationFrame(flushMove);
+  });
+  function flushMove() {
+    if (moveRaf) { cancelAnimationFrame(moveRaf); moveRaf = 0; }
+    const m = pendingMove;
+    pendingMove = null;
+    if (m && drag) dragTo(m);
+  }
+  function dragTo(m) {
+    if (!drag.moved && Math.hypot(m.x - downAt.x, m.y - downAt.y) < DRAG_START_PX) return;
     drag.moved = true;
     justDragged = true;
     if (drag.type === "pan") {
       state.view.ox = drag.ox + (m.x - drag.startX);
       state.view.oy = drag.oy + (m.y - drag.startY);
-      render();
+      render({ viewOnly: true });
     } else if (drag.type === "vertex") {
       let wp = snapWorld(screenToWorld(m.x, m.y));
       const prev = state.points[(drag.index - 1 + state.points.length) % state.points.length];
@@ -137,8 +155,16 @@
       state.points[drag.j] = { x: drag.origB.x + dx, y: drag.origB.y + dy };
       afterGeometryChange();
     } else if (drag.type === "paint") {
-      const w = screenToWorld(m.x, m.y);
-      if (applyPaintAt(w.x, w.y)) render();
+      // a két egérhelyzet közti lapokat is festjük (gyors húzásnál se maradjon ki)
+      const from = drag.last || downAt, dist = Math.hypot(m.x - from.x, m.y - from.y);
+      const steps = Math.min(200, Math.max(1, Math.ceil(dist / 6)));
+      let changed = false;
+      for (let k = 1; k <= steps; k++) {
+        const w = screenToWorld(from.x + (m.x - from.x) * k / steps, from.y + (m.y - from.y) * k / steps);
+        if (applyPaintAt(w.x, w.y)) changed = true;
+      }
+      drag.last = m;
+      if (changed) render();
     } else if (drag.type === "cutout") {
       const w = snapToBounds(snapWorld(screenToWorld(m.x, m.y)));
       pendingCutout = {
@@ -159,9 +185,10 @@
         render();
       }
     }
-  });
+  }
 
   window.addEventListener("mouseup", () => {
+    flushMove(); // a még fel nem dolgozott utolsó elmozdulás
     const wasDrag = drag;
     drag = null;
     if (!wasDrag) return;
@@ -223,7 +250,7 @@
 
     // Élhossz-felirat: kattintásra megnyílik a szerkesztő mező
     const li = labelAt(m.x, m.y);
-    if (li >= 0 && li !== closingEdgeIndex()) { openLabelEditor(li); return; }
+    if (li >= 0 && !edgeLocked(li)) { openLabelEditor(li); return; }
 
     if (state.closed) {
       // zárt sokszögnél üres kattintás: kijelölés törlése
@@ -263,13 +290,15 @@
       return;
     }
     const li = labelAt(m.x, m.y);
-    if (li >= 0 && li !== closingEdgeIndex()) canvas.style.cursor = "text";
+    if (li >= 0 && !edgeLocked(li)) canvas.style.cursor = "text";
     else if (edgeAt(m.x, m.y) >= 0) canvas.style.cursor = "move";
     else canvas.style.cursor = "crosshair";
   });
 
   // Dupla kattintás egy pontra: törlés; egy élre: új töréspont beszúrása
   canvas.addEventListener("dblclick", (e) => {
+    // festés, kivágás-rajzolás és kijelölt kivágás közben a kontúr nem szerkeszthető
+    if (paintMode || cutoutMode || selectedCutout >= 0) return;
     const m = getMouse(e);
     const vi = vertexAt(m.x, m.y);
     if (vi >= 0) { deleteVertex(vi); return; }
@@ -314,6 +343,7 @@
       }
     }
     if (e.key === "Escape") {
+      if (paintMode || cutoutMode) { exitCanvasModes(); return; } // előbb a rajzoló mód zárul
       state.selected = null;
       selectedCutout = -1;
       afterSelectionChange();

@@ -66,10 +66,12 @@
     const d = iso ? new Date(iso + "T00:00:00") : new Date();
     return isNaN(d) ? "" : d.toLocaleDateString("hu-HU", { year: "numeric", month: "2-digit", day: "2-digit" });
   }
+  // ÉÉÉÉ-HH-NN helyi idő szerint (a toISOString UTC: nálunk éjfélkor az előző napot adná)
+  const isoLocal = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
   function addDaysIso(iso, days) {
     const d = iso ? new Date(iso + "T00:00:00") : new Date();
     d.setDate(d.getDate() + days);
-    return d.toISOString().slice(0, 10);
+    return isoLocal(d);
   }
 
   // ---- Ajánlat fül: űrlap ↔ adat ------------------------------------------
@@ -187,7 +189,7 @@
       alert("Az ajánlat üres: adj meg munkadíjat, egyedi tételt, vagy az anyagokhoz árat (Burkolat / Anyag fül).");
       return null;
     }
-    const issued = q.date || new Date().toISOString().slice(0, 10);
+    const issued = q.date || isoLocal(new Date());
     const subj = [r.qty.floorM2 > 0 && "padló " + fmtQty(r.qty.floorM2) + " m²", r.qty.wallM2 > 0 && "fal " + fmtQty(r.qty.wallM2) + " m²"].filter(Boolean).join(", ");
     return {
       q, c, r, issued,

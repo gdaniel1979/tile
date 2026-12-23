@@ -2,8 +2,11 @@
   let project = null;
   const PROJECT_KEY = "tile-planner-project";
 
-  function newSurfaceId() { return "s" + Date.now().toString(36) + Math.floor(Math.random() * 1e4); }
-  function newProjectId() { return "p" + Date.now().toString(36) + Math.floor(Math.random() * 1e4); }
+  // A sorszám miatt az egy ezredmásodpercben készült (pl. generált) felületek sem ütközhetnek
+  let idSeq = 0;
+  const uniqueId = (prefix) => prefix + Date.now().toString(36) + "-" + (idSeq++).toString(36) + Math.floor(Math.random() * 1e4).toString(36);
+  function newSurfaceId() { return uniqueId("s"); }
+  function newProjectId() { return uniqueId("p"); }
 
   function normLayout(d) {
     d = d || {};

@@ -68,7 +68,7 @@
   // =======================================================================
   //  2. FÁZIS – Laptípus-könyvtár (burkolat)
   // =======================================================================
-  function tilesSave() { save(); }
+  function tilesSave() { render(); save(); } // a lap/fuga változása azonnal látszik a rajzon
 
   function randomTileColor() {
     return TILE_PALETTE[Math.floor(Math.random() * TILE_PALETTE.length)];

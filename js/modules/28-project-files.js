@@ -372,12 +372,15 @@
   }
 
   // ---- Indítás ----------------------------------------------------------------------------
-  async function initProjectFiles() {
+  async function loadProjectFilesState() {
     try {
       fileMeta = (await idbGet(FILES_KEY)) || {};
       if (fsaSupported) fileHandles = (await idbGet(HANDLES_KEY)) || {};
       if (fsaSupported) recentFiles = ((await idbGet(RECENT_KEY)) || []).filter((r) => r && r.handle);
     } catch (_) {}
+  }
+  async function initProjectFiles() {
+    await loadProjectFilesState();
     initRecentMenu();
     try { await idbSet("linkedHandle", null); } catch (_) {} // a régi „csatolt tár” megszűnt
 
@@ -404,11 +407,13 @@
     // bezáráskor figyelmeztetés, ha van mentetlen változás (a böngészős tárban
     // ettől még megmarad, de a fájl nem frissült)
     window.addEventListener("beforeunload", (e) => {
-      if (!skipUnloadWarning && store && store.projects.some(isDirty)) { e.preventDefault(); e.returnValue = ""; }
+      if (!skipUnloadWarning && instanceActive && store && store.projects.some(isDirty)) { e.preventDefault(); e.returnValue = ""; }
     });
     // dupla kattintás egy .lapterv fájlra (telepített app, fájltársítás a manifestben)
     if ("launchQueue" in window) {
       window.launchQueue.setConsumer(async (params) => {
+        await instanceReady;
+        if (!instanceActive && params && params.files && params.files.length) await takeOverInstance();
         for (const h of (params && params.files) || []) await openHandle(h);
       });
     }

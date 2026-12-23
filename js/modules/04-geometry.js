@@ -46,21 +46,51 @@
     return s;
   }
 
-  // Él hosszának módosítása: p0 rögzített, a downstream csúcsok eltolódnak.
+  // Zárt sokszögben melyik él „nyeli el” az i. él hosszváltozását: az első vele
+  // ellentétes irányú párhuzamos él (téglalapnál a szemközti), ennek híján az első
+  // azonos irányú. Csak ezek hossza változik, így minden szög megmarad. -1: nincs ilyen.
+  function edgeAbsorber(i, delta) {
+    if (!state.closed) return -1;
+    const n = state.points.length;
+    const [a, b] = edgeEndpoints(i);
+    const len = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+    const ux = (b.x - a.x) / len, uy = (b.y - a.y) / len;
+    let same = -1;
+    for (let k = 1; k < n; k++) {
+      const e = (i + k) % n;
+      const [c, d] = edgeEndpoints(e);
+      const L = Math.hypot(d.x - c.x, d.y - c.y) || 1;
+      const vx = (d.x - c.x) / L, vy = (d.y - c.y) / L;
+      if (Math.abs(ux * vy - uy * vx) > 0.01) continue; // nem párhuzamos
+      if (ux * vx + uy * vy < 0) { if (L + delta > 1) return e; }
+      else if (same < 0 && L - delta > 1) same = e;
+    }
+    return same;
+  }
+  // A záró él hossza csak akkor írható át, ha van párhuzamos párja
+  function edgeLocked(i) {
+    return i === closingEdgeIndex() && edgeAbsorber(i, 0) < 0;
+  }
+
+  // Él hosszának módosítása; a 0. csúcs a helyén marad.
   function setEdgeLength(i, newLenMm) {
-    if (newLenMm <= 0) return;
+    if (!(newLenMm > 0)) return;
     const [a, b] = edgeEndpoints(i);
     const cur = Math.hypot(b.x - a.x, b.y - a.y);
     if (cur < 1e-6) return;
-    const ux = (b.x - a.x) / cur;
-    const uy = (b.y - a.y) / cur;
     const delta = newLenMm - cur;
-    const dx = ux * delta, dy = uy * delta;
-    // Eltoljuk a csúcsokat i+1 .. utolsó (a 0. anchor marad)
-    for (let k = i + 1; k < state.points.length; k++) {
-      state.points[k].x += dx;
-      state.points[k].y += dy;
-    }
+    const dx = ((b.x - a.x) / cur) * delta, dy = ((b.y - a.y) / cur) * delta;
+    const n = state.points.length, e = edgeAbsorber(i, delta);
+    const move = new Set();
+    if (e >= 0) for (let k = (i + 1) % n; ; k = (k + 1) % n) { move.add(k); if (k === e) break; }
+    else for (let k = i + 1; k < n; k++) move.add(k); // szabad alak / nyitott rajz: a további csúcsok tolódnak
+    if (!move.size) return;
+    // ha a 0. csúcs mozdulna, inkább a többit toljuk ellenkező irányba (ugyanaz az alak)
+    const flip = move.has(0), sg = flip ? -1 : 1;
+    state.points.forEach((p, k) => {
+      if (move.has(k) === flip) return;
+      p.x += dx * sg; p.y += dy * sg;
+    });
     afterGeometryChange();
   }
 
