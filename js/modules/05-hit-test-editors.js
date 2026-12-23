@@ -98,7 +98,8 @@
   }
 
   // Általános, a rajzon megjelenő érték-szerkesztő (élhez és kivágáshoz is)
-  function openValueEditor(midScreen, curMm, onCommitMm) {
+  // allowZero: 0 is érvényes (pl. távolság a faltól)
+  function openValueEditor(midScreen, curMm, onCommitMm, allowZero) {
     closeLabelEditor();
     const input = document.createElement("input");
     input.type = "number";
@@ -120,7 +121,7 @@
       committed = true;
       const v = input.value === shown ? NaN : parseFloat(input.value); // változatlan: ne kerekítsük a méretet
       closeLabelEditor();
-      if (v > 0) onCommitMm(toMm(v));
+      if (v > 0 || (allowZero && v === 0)) onCommitMm(toMm(v));
     };
     input.addEventListener("keydown", (ev) => {
       ev.stopPropagation();

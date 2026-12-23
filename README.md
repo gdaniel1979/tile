@@ -38,7 +38,8 @@ Windows 11 / Office-szerű elrendezés, világos és sötét témával (alapból
   generálhatók a padlóból, és automatikusan követik a padló változását (méret, élnév, új/megszűnt él;
   a falakon végzett munka megmarad, a kilógó kivágások beigazodnak).
   Előtétfal és lépcső generálása; projektek beolvasztása helyiségként.
-- **Kivágások** – ajtó, ablak, nem burkolt terület; nyíláshoz kép is feltölthető; csoportosíthatók.
+- **Kivágások** – ajtó, ablak, nem burkolt terület; nyíláshoz kép is feltölthető; csoportosíthatók. A kijelölt
+  kivágás távolsága a szélektől (és a padlótól) a rajzon látszik és átírható.
 
 ### Laptípusok és kiosztás
 - **Laptípus-könyvtár** – méret, vastagság, ár, szín vagy kép-textúra; egy „alap” típus adja a rácsot,

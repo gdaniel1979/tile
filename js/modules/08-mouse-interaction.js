@@ -230,7 +230,7 @@
 
     // Kivágás méret-felirat: kattintásra szerkeszthető
     const cl = cutoutLabelAt(m.x, m.y);
-    if (cl) { openCutoutEditor(cl.ci, cl.dim); return; }
+    if (cl) { if (cl.dim === "w" || cl.dim === "h") openCutoutEditor(cl.ci, cl.dim); else openCutoutGapEditor(cl); return; }
 
     if (paintMode) return;   // festést a mousedown kezeli
     if (cutoutMode) return;  // kivágás rajzolását a mousedown/move kezeli

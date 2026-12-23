@@ -12,7 +12,7 @@
     for (let i = 0; i < n; i++) {
       const isClosing = i === closeIdx;
       const item = document.createElement("div");
-      item.className = "edge-item" + (isClosing ? " closing" : "");
+      item.className = "edge-item" + (edgeLocked(i) ? " closing" : "");
 
       // Padló-él neve (zárt padlónál) – ez lesz a generált fal alapneve
       if (state.mode === "floor" && state.closed) {
@@ -61,7 +61,7 @@
       // Hossz mező
       const lenField = document.createElement("label");
       lenField.className = "edge-field";
-      lenField.innerHTML = `<span>hossz (${state.unit})${isClosing ? " – záró" : ""}</span>`;
+      lenField.innerHTML = `<span>hossz (${state.unit})${edgeLocked(i) ? " – záró" : ""}</span>`;
       const lenInput = document.createElement("input");
       lenInput.type = "number";
       lenInput.step = state.unit === "cm" ? "0.1" : "1";

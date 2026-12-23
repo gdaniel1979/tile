@@ -480,6 +480,21 @@
       eq(e.layout !== k.layout && e.layout.overrides !== k.layout.overrides, true, "nincs közös hivatkozás");
     });
   });
+  test("kivágás távolsága a szélektől: mérés és átírás, L alaknál a valódi falig", () => {
+    withFreshProject(() => {
+      const c = { x: 500, y: 300, w: 800, h: 700, kind: "opening" };
+      state.cutouts.push(c);
+      const gaps = () => ["left", "right", "top", "bottom"].map((s) => Math.round(cutoutGap(c, s).mm)).join();
+      eq(gaps(), "500,1700,300,1000", "téglalap");
+      setCutoutGap(c, "right", 200); eq([c.x, c.w].join(), "2000,800", "jobbról 200, a méret marad");
+      setCutoutGap(c, "bottom", 0); eq(gaps(), "2000,200,1300,0", "0 is megadható");
+      setCutoutGap(c, "left", 99999); eq(gaps(), "2200,0,1300,0", "a szemközti falon túlra nem megy");
+      state.points = [[0, 0], [3000, 0], [3000, 1000], [1500, 1000], [1500, 2000], [0, 2000]].map(([x, y]) => ({ x, y }));
+      Object.assign(c, { x: 300, y: 1200, w: 400, h: 400 });
+      eq(gaps(), "300,800,1200,400", "L alak: a belső falig, nem a befoglalóig");
+      c.x = -100; eq(cutoutGap(c, "left").mm, -100, "kilógó kivágás: negatív");
+    });
+  });
   test("azonosítók egyediek; ajánlat érvényessége helyi dátummal", () => {
     eq(new Set(Array.from({ length: 5000 }, newSurfaceId)).size, 5000, "felület-azonosítók");
     eq(addDaysIso("2026-09-29", 30), "2026-10-29", "érvényesség");

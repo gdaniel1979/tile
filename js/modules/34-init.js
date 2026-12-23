@@ -19,6 +19,7 @@
     initFieldKeys();
     initPatternDrag();
     initCopySettings();
+    initCutoutDistances();
     el.suggestBtn.addEventListener("click", runSuggest);
     initQuoteUI();
     renderProjectTree();

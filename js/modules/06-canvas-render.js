@@ -121,13 +121,13 @@
     }
   }
 
-  function drawLabel(text, x, y) {
+  function drawLabel(text, x, y, bg) {
     ctx.font = "12px system-ui, sans-serif";
     const padX = 5;
     const tw = ctx.measureText(text).width;
     const bw = tw + padX * 2, bh = 18;
     const rx = x - bw / 2, ry = y - bh / 2;
-    ctx.fillStyle = "rgba(15,20,25,0.85)";
+    ctx.fillStyle = bg || "rgba(15,20,25,0.85)";
     roundRect(rx, ry, bw, bh, 4);
     ctx.fill();
     ctx.fillStyle = "#e6edf3";
@@ -160,6 +160,7 @@
     drawCutouts();
     drawSnapGuides();
     drawPolygon();
+    drawCutoutDistances();
     updateStatusBar();
     updatePatternInfo();
     if (!(opts && opts.viewOnly)) refreshSuggest();
