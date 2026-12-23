@@ -257,13 +257,14 @@
           </div>
           <div class="rgroup">
             <div class="rgroup-body">
+              <button class="rbtn big" id="suggestBtn" title="Végigszámolja a lehetséges elhelyezéseket, és a legjobbakat előnézettel mutatja: kiegyensúlyozott, legkevesebb lap, legszebb szélek"><i class="ic" data-ic="layers"></i><span>Javaslat</span></button>
               <button class="rbtn big toggle" id="patternDrag" aria-pressed="false" title="A lapminta helyére húzása egérrel; közben látszanak a szélső csíkok és a szükséges lapszám. Shift: csak egy irányba, Alt: tapadás nélkül, nyilak: 1 mm (Shift: 1 cm), Esc: kilépés"><i class="ic" data-ic="move"></i><span>Minta húzása</span></button>
               <div class="rcol">
                 <label class="rfield" title="A teljes laprács eltolása vízszintesen"><span>X</span><span class="input-with-unit"><input type="number" id="offX" step="1" value="0" /><span class="unit-suffix off-unit">cm</span></span></label>
                 <label class="rfield" title="A teljes laprács eltolása függőlegesen"><span>Y</span><span class="input-with-unit"><input type="number" id="offY" step="1" value="0" /><span class="unit-suffix off-unit">cm</span></span></label>
               </div>
             </div>
-            <div class="rgroup-label">Rács eltolása</div>
+            <div class="rgroup-label">Minta elhelyezése</div>
           </div>
           <div class="rgroup">
             <div class="rgroup-body">
@@ -608,6 +609,10 @@
             <div class="mat-row"><span>Hulladék:</span> <strong id="matWaste">–</strong></div>
             <div class="mat-row"><span><strong>Lap tartalékkal:</strong></span> <strong id="matFinal">–</strong></div>
           </section>
+          <section class="panel" id="suggestPanel" hidden>
+            <h2>Kiosztás-javaslat</h2>
+            <div class="suggest-list" id="suggestList"></div>
+          </section>
           <section class="panel">
             <p class="hint" id="layoutHint">Az „alap” laptípus mérete + a fuga adja a rácsot; a felület szélén a lapok valósághűen levágva jelennek meg.</p>
             <p class="hint" id="linkToFloorHint" hidden>Padló-rácshoz illesztve: a fal függőleges fugavonalai a padló fugavonalaihoz igazodnak; a kézi rács-eltolás ilyenkor nem hat.</p>
@@ -751,7 +756,7 @@
         <p><strong>Új laptípus</strong> a menüszalagon; a laptípusok (méret, vastagság, ár, szín vagy kép) a Tulajdonságok panelen szerkeszthetők. Az „alap” típus mérete határozza meg a kiosztás rácsát, a többi a festéshez (egyedi lapok) használható. <strong>Nincs mintairány, a darab forgatható:</strong> ha be van jelölve, a vágási terv a maradékokból 90°-kal elforgatva is kivághatja a darabokat (fa-, kő- vagy csíkos mintánál kapcsold ki). A fuga vastagsága és színe a Burkolat fül Fuga csoportjában.</p>
 
         <h3>4. Kiosztás</h3>
-        <p><strong>Minta:</strong> egyenes, eltolt (téglakötés), átlós 45°, halszálka. <strong>Szél-igazítás</strong> automatikusan elkerüli a túl keskeny szélső csíkokat (ilyenkor a kézi <strong>Rács eltolása</strong> letiltva). <strong>Minta húzása:</strong> bekapcsolva a lapmintát egérrel tolhatod a helyére; felül élőben látszanak a szélső csíkok (pirossal, ami keskenyebb a „Min. szélső csík” értéknél), a legkeskenyebb darab, a szükséges lapszám és a hulladék. A minta a falakhoz, a középvonalhoz és a kivágások széléhez tapad (Alt: tapadás nélkül), Shift-tel csak egy irányba mozog, a nyilakkal 1 mm-t (Shift-tel 1 cm-t) lép. Átlós és halszálka mintánál is működik; a festett lapok a mintával együtt mozognak. Húzáskor az automatikus szél-igazítás kézire vált, padló-rácshoz illesztett fal csak függőlegesen mozdítható. Esc: kilépés. <strong>Egyedi lapok:</strong> a Festés gomb bekapcsolása után válassz típust a palettáról („Alap” = visszaállítás), és kattints vagy húzz a lapokon. <strong>Vágási kódok:</strong> a vágott darabokon a vágási terv kódja (pl. 3a = a 3. lapból vágott „a” darab), a PNG-exportba is bekerül. A <strong>Kiosztás</strong> jelölő kikapcsolása csak a rajzot rejti el, a lapszükséglet továbbra is számít.</p>
+        <p><strong>Minta:</strong> egyenes, eltolt (téglakötés), átlós 45°, halszálka. <strong>Szél-igazítás</strong> automatikusan elkerüli a túl keskeny szélső csíkokat (ilyenkor a kézi <strong>Rács eltolása</strong> letiltva). <strong>Javaslat:</strong> a beállított mintával végigszámolja a lehetséges elhelyezéseket (nem négyzetes lapnál elforgatva is), és előnézettel mutatja a legjobbakat: kiegyensúlyozott, legkevesebb lap, legszebb szélek — kattintásra kipróbálhatod, és az eredetire is visszaválthatsz. Ha egy elhelyezés több szempontból is a legjobb, egy kártyán szerepel. <strong>Minta húzása:</strong> bekapcsolva a lapmintát egérrel tolhatod a helyére; felül élőben látszanak a szélső csíkok (pirossal, ami keskenyebb a „Min. szélső csík” értéknél), a legkeskenyebb darab, a szükséges lapszám és a hulladék. A minta a falakhoz, a középvonalhoz és a kivágások széléhez tapad (Alt: tapadás nélkül), Shift-tel csak egy irányba mozog, a nyilakkal 1 mm-t (Shift-tel 1 cm-t) lép. Átlós és halszálka mintánál is működik; a festett lapok a mintával együtt mozognak. Húzáskor az automatikus szél-igazítás kézire vált, padló-rácshoz illesztett fal csak függőlegesen mozdítható. Esc: kilépés. <strong>Egyedi lapok:</strong> a Festés gomb bekapcsolása után válassz típust a palettáról („Alap” = visszaállítás), és kattints vagy húzz a lapokon. <strong>Vágási kódok:</strong> a vágott darabokon a vágási terv kódja (pl. 3a = a 3. lapból vágott „a” darab), a PNG-exportba is bekerül. A <strong>Kiosztás</strong> jelölő kikapcsolása csak a rajzot rejti el, a lapszükséglet továbbra is számít.</p>
         <p><strong>Ferdén vágott darabok (átlós 45°, 45°-os halszálka, ferde falú helyiség):</strong> a méret a lap saját tengelyei mentén, a levágott sarkok befogóival, pl. „30.0×60.0 − sarok 12.4×12.4” — a lap két szélén a saroktól kimérve, összekötve, elvágva. „Δ 30.0×30.0” = derékszögű háromszög a két befogóval. Kicsinyített nézetben a rajzon csak a méret látszik „…” jellel; ránagyítva a teljes felirat. Ahol kivágás is belevág a darabba, a felirat közelítő („~”, befoglaló méret).</p>
         <p><strong>Vágási terv</strong> csoport: a <strong>Gyári él a szomszéd felé</strong> (projekt-szintű, alapból be) biztosítja, hogy a vágott darab szomszédos lap felé eső éle gyári él legyen, a vágott él csak falhoz vagy kivágáshoz kerüljön. A <strong>Tartalék %</strong> (projekt-szintű) a lapokhoz és a fugához adódik. A Tulajdonságok panel az aktív felület lapszámait mutatja.</p>
 
@@ -838,5 +843,6 @@
   <script src="js/modules/37-pdf-export.js"></script>
   <script src="js/modules/38-instance.js"></script>
   <script src="js/modules/39-pattern-drag.js"></script>
+  <script src="js/modules/40-layout-suggest.js"></script>
 </body>
 </html>

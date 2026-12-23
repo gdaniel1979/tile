@@ -602,3 +602,14 @@ html[data-pane-side="left"] .workspace { flex-direction: row-reverse; }
 .pattern-info strong.narrow, .pattern-info .worse { color: var(--danger); }
 .pattern-info em { font-style: normal; font-weight: 600; }
 .pattern-info .better { color: var(--accent); }
+
+/* ===== Kiosztás-javaslat kártyái ===== */
+.suggest-list { display: grid; gap: 8px; }
+.suggest-list progress { width: 100%; }
+.suggest-card { display: block; width: 100%; text-align: left; padding: 9px 10px; color: var(--text); font: inherit; background: var(--bg); border: 1px solid var(--border); border-radius: 6px; cursor: pointer; }
+.suggest-card:hover { border-color: var(--border-strong); }
+.suggest-card.active { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.suggest-card > strong { display: block; font-size: 12.5px; }
+.suggest-card .why { display: block; font-size: 11.5px; color: var(--muted); }
+.suggest-card canvas { display: block; width: 100%; height: 104px; margin: 6px 0 4px; }
+.suggest-card .narrow { color: var(--danger); }

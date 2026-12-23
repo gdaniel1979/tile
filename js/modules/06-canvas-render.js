@@ -162,6 +162,7 @@
     drawPolygon();
     updateStatusBar();
     updatePatternInfo();
+    if (!(opts && opts.viewOnly)) refreshSuggest();
   }
 
   // Snap-segédvonalak (húzás közben): sárga szaggatott vonal a snap-él mentén.

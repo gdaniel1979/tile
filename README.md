@@ -46,6 +46,8 @@ Windows 11 / Office-szerű elrendezés, világos és sötét témával (alapból
 - **Kötésminták** – egyenes, eltolt (téglakötés), átlós 45°, halszálka (45°-osan elforgatva is).
 - **Szél-igazítás** – „középre” vagy „minimum csík” a túl keskeny szélső csíkok ellen; kézi rács-eltolás.
 
+- **Kiosztás-javaslat** – végigszámolja a lehetséges elhelyezéseket, és előnézettel ajánlja a legjobbakat
+  (kiegyensúlyozott, legkevesebb lap, legszebb szélek).
 - **Minta húzása** – a lapminta egérrel a helyére tolható, tapadással; közben élő szélsőcsík-méretek,
   szükséges lapszám és hulladék.
 

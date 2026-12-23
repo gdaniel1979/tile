@@ -442,6 +442,22 @@
       });
     });
   });
+  test("kiosztás-javaslat: jobb vagy egyenlő a jelenleginél, és a próba nem módosítja a tervet", () => {
+    withFreshProject(() => {
+      state.points = [[0, 0], [3200, 0], [3200, 2100], [0, 2100]].map(([x, y]) => ({ x, y }));
+      ["straight", "offset", "diagonal", "herringbone"].forEach((pat) => {
+        Object.assign(state.layout, { pattern: pat, offXmm: 23, offYmm: 11, alignMode: "none", rotated: false });
+        const before = JSON.stringify(state.layout), now = evalPlacement(layoutPlacement());
+        const list = [now, ...suggestCandidates(false, 5).map(evalPlacement)];
+        const items = pickSuggestions(list, 100);
+        eq(JSON.stringify(state.layout), before, pat + ": a kiosztás érintetlen");
+        const least = items.find((x) => /legkevesebb lap/i.test(x.title)).c, nice = items.find((x) => /legszebb szélek/i.test(x.title)).c;
+        eq(least.tiles, Math.min(...list.map((c) => c.tiles)), pat + ": legkevesebb lap");
+        eq(nice.narrow >= now.narrow || nice.narrow >= nice.small / 2 - 5, true, pat + ": szélesebb szél");
+        eq(evalPlacement(least.pl).tiles, least.tiles, pat + ": alkalmazva ugyanannyi lap");
+      });
+    });
+  });
   test("azonosítók egyediek; ajánlat érvényessége helyi dátummal", () => {
     eq(new Set(Array.from({ length: 5000 }, newSurfaceId)).size, 5000, "felület-azonosítók");
     eq(addDaysIso("2026-09-29", 30), "2026-10-29", "érvényesség");

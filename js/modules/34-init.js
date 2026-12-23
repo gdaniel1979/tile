@@ -18,6 +18,7 @@
     initLayersPanel();
     initFieldKeys();
     initPatternDrag();
+    el.suggestBtn.addEventListener("click", runSuggest);
     initQuoteUI();
     renderProjectTree();
     renderTileLibrary();
